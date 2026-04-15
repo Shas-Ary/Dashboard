@@ -1,0 +1,136 @@
+{
+  "admin": {
+    "username": "admin",
+    "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"
+  },
+  "realtor": {
+    "name": "Victoria Harrington",
+    "title": "Luxury Real Estate Specialist",
+    "tagline": "Turning Dreams Into Addresses",
+    "bio": "With over 15 years of experience in luxury real estate, Victoria Harrington has built a reputation for delivering exceptional results. Her deep knowledge of the market, combined with an unparalleled commitment to her clients, ensures every transaction is handled with the utmost care and professionalism.",
+    "phone": "+1 (555) 987-6543",
+    "email": "victoria@luxuryrealty.com",
+    "license": "DRE #01234567",
+    "years": "15+",
+    "sales": "320+",
+    "volume": "$180M+",
+    "hero_bg": "/static/uploads/hero_20260412174417.jpg",
+    "photo": "/static/uploads/photo_20260412175201.jpg"
+  },
+  "listings": [
+    {
+      "id": 1,
+      "title": "Modern Beverly Hills Villa",
+      "address": "1240 Sunset Blvd, Beverly Hills, CA 90210",
+      "price": "$4,850,000",
+      "beds": "5",
+      "baths": "6",
+      "sqft": "6,200",
+      "description": "A stunning contemporary villa with panoramic city views, a resort-style pool, home theater, and chef's kitchen. No detail has been spared in this masterpiece.",
+      "image": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80",
+      "status": "active",
+      "date": "Jan 10, 2025",
+      "gallery": [
+        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80",
+        "/static/uploads/listing_20260412173822.png",
+        "/static/uploads/listing_20260412173822.jpg",
+        "/static/uploads/listing_20260412173822.jpg",
+        "/static/uploads/listing_20260412173822.jpg"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Malibu Beachfront Estate",
+      "address": "88 Pacific Coast Hwy, Malibu, CA 90265",
+      "price": "$7,200,000",
+      "beds": "6",
+      "baths": "7",
+      "sqft": "8,400",
+      "description": "Direct beachfront access with breathtaking ocean views. Features a private dock, wine cellar, and floor-to-ceiling glass walls that blur the line between indoor and outdoor living.",
+      "image": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80",
+      "status": "active",
+      "date": "Jan 15, 2025",
+      "gallery": [
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Hollywood Hills Retreat",
+      "address": "555 Mulholland Dr, Los Angeles, CA 90068",
+      "price": "$3,100,000",
+      "beds": "4",
+      "baths": "4",
+      "sqft": "4,800",
+      "description": "Perched in the hills with sweeping canyon views. Features an infinity pool, open-plan living, and a private gym. The ultimate Los Angeles lifestyle property.",
+      "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80",
+      "status": "active",
+      "date": "Feb 1, 2025",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Bel Air Contemporary Mansion",
+      "address": "740 Bel Air Rd, Los Angeles, CA 90077",
+      "price": "$9,500,000",
+      "beds": "8",
+      "baths": "10",
+      "sqft": "12,000",
+      "description": "An architectural triumph offering the pinnacle of luxury living. Featuring a private tennis court, multiple pools, a full spa, and a 12-car garage.",
+      "image": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80",
+      "status": "sold",
+      "date": "Dec 15, 2024",
+      "gallery": [
+        "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Santa Monica Penthouse",
+      "address": "200 Ocean Ave, Santa Monica, CA 90402",
+      "price": "$2,750,000",
+      "beds": "3",
+      "baths": "3",
+      "sqft": "3,100",
+      "description": "Full-floor penthouse with 360-degree views of the Pacific Ocean and city skyline. Private rooftop terrace, concierge service, and direct beach access.",
+      "image": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80",
+      "status": "sold",
+      "date": "Nov 28, 2024",
+      "gallery": [
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80"
+      ]
+    }
+  ],
+  "testimonials": [
+    {
+      "id": 1,
+      "name": "James & Sarah Mitchell",
+      "text": "Victoria made buying our dream home effortless. Her expertise, patience, and genuine care for our needs set her apart from every other agent we met. We couldn't be happier.",
+      "rating": 5
+    },
+    {
+      "id": 2,
+      "name": "Robert Chen",
+      "text": "Sold my Bel Air property $400K over asking price in under two weeks. Victoria's market knowledge and negotiation skills are simply unmatched. Highly recommended.",
+      "rating": 5
+    },
+    {
+      "id": 3,
+      "name": "Amanda Foster",
+      "text": "As a first-time luxury buyer, I was nervous. Victoria guided me through every step with transparency and expertise. She felt like a trusted friend, not just an agent.",
+      "rating": 5
+    }
+  ],
+  "inquiries": [
+    {
+      "id": 1,
+      "name": "Shahid",
+      "email": "shahidkirmani87596@gmail.com",
+      "phone": "09622420429",
+      "message": "snshsasf",
+      "date": "Apr 12, 2026"
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--accent:#0057ff;--accent-light:#e8f0ff;--gold:#0057ff;--gold-light:#3b82f6;--dark:#f8fafc;--dark2:#ffffff;--dark3:#f8fafc;--dark4:#f1f5f9;--border:#e2e8f0;--border2:#cbd5e1;--text:#0f172a;--muted:#64748b;--white:#ffffff;}
+    body{font-family:'Segoe UI',sans-serif;background:var(--dark3);color:var(--text);min-height:100vh}
+
+    /* SIDEBAR */
+    .sidebar{position:fixed;top:0;left:0;width:230px;height:100vh;
+      background:var(--dark2);border-right:1px solid var(--border);
+      display:flex;flex-direction:column;padding:1.5rem 0;z-index:100}
+    .sidebar-logo{padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);
+      font-size:16px;font-weight:600;color:var(--accent)}
+    .sidebar-logo span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+    .sidebar-nav{padding:1rem 0;flex:1}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.5rem;
+      font-size:14px;color:var(--muted);text-decoration:none;transition:all .2s;cursor:pointer}
+    .nav-item:hover,.nav-item.active{color:var(--accent);background:rgba(201,168,76,0.05)}
+    .nav-item .icon{font-size:16px;width:20px;text-align:center}
+    .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid var(--border)}
+    .logout-btn{display:block;text-align:center;background:transparent;
+      border:1px solid var(--border);color:var(--muted);padding:8px;
+      border-radius:8px;font-size:13px;text-decoration:none;transition:all .2s}
+    .logout-btn:hover{border-color:#ef4444;color:#ef4444}
+
+    /* MAIN */
+    .main{margin-left:230px;padding:2rem}
+    .page-header{display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+    .page-header h1{font-size:22px;font-weight:500;color:var(--text)}
+    .view-site{background:var(--accent);color:#000;padding:8px 18px;border-radius:8px;
+      font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+    .view-site:hover{background:var(--gold-light)}
+
+    /* FLASH */
+    .flash{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:1.5rem}
+    .flash.success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#4ade80}
+    .flash.error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171}
+
+    /* STAT CARDS */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:2.5rem}
+    .stat{background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center}
+    .stat .val{font-size:28px;font-weight:600;color:var(--accent)}
+    .stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+    /* PANELS */
+    .panel{background:var(--dark2);border:1px solid var(--border);border-radius:12px;
+      margin-bottom:2rem;overflow:hidden}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;
+      padding:1.2rem 1.5rem;border-bottom:1px solid var(--border)}
+    .panel-title{font-size:15px;font-weight:500;color:var(--text)}
+    .panel-body{padding:1.5rem}
+
+    /* FORMS */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+    .form-full{grid-column:1/-1}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .form-group label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    input[type=text],input[type=email],input[type=tel],input[type=password],
+    input[type=number],select,textarea{
+      background:var(--dark3);border:1px solid var(--border);
+      border-radius:8px;padding:10px 14px;color:var(--text);
+      font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;width:100%}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+    textarea{resize:vertical;min-height:80px}
+    select option{background:var(--dark3)}
+    .btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;
+      border:none;cursor:pointer;transition:all .2s}
+    .btn-gold{background:var(--accent);color:#000}
+    .btn-gold:hover{background:var(--gold-light)}
+    .btn-danger{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171}
+    .btn-danger:hover{background:rgba(239,68,68,0.2)}
+    .btn-sm{padding:6px 14px;font-size:12px}
+
+    /* TABLE */
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;padding:10px 12px;font-size:11px;color:var(--muted);
+      text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)}
+    td{padding:12px;border-bottom:1px solid rgba(42,48,64,0.5);color:var(--text);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(201,168,76,0.03)}
+    .badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600}
+    .badge-active{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#4ade80}
+    .badge-sold{background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);color:var(--accent)}
+    .listing-thumb{width:52px;height:40px;object-fit:cover;border-radius:6px}
+
+    /* TABS */
+    .tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+    .tab{padding:10px 20px;font-size:13px;color:var(--muted);cursor:pointer;
+      border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px}
+    .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .tab-pane{display:none}
+    .tab-pane.active{display:block}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+      z-index:500;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--dark2);border:1px solid var(--border);border-radius:14px;
+      padding:2rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+    .modal-title{font-size:16px;font-weight:500}
+    .modal-close{background:none;border:none;color:var(--muted);font-size:20px;
+      cursor:pointer;line-height:1}
+    .modal-close:hover{color:var(--text)}
+
+    @media(max-width:768px){
+      .sidebar{display:none}
+      .main{margin-left:0}
+      .form-grid,.form-grid.cols3{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">✦ Admin Panel<span>Realtor Dashboard</span></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="#overview" onclick="showTab('overview')"><span class="icon">📊</span> Overview</a>
+    <a class="nav-item" href="#profile" onclick="showTab('profile')"><span class="icon">👤</span> My Profile</a>
+    <a class="nav-item" href="#listings" onclick="showTab('listings')"><span class="icon">🏠</span> Listings</a>
+    <a class="nav-item" href="#testimonials" onclick="showTab('testimonials')"><span class="icon">⭐</span> Testimonials</a>
+    <a class="nav-item" href="#inquiries" onclick="showTab('inquiries')"><span class="icon">✉️</span> Inquiries</a>
+    <a class="nav-item" href="#settings" onclick="showTab('settings')"><span class="icon">⚙️</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="logout-btn" href="/admin/logout">Sign Out</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="page-header">
+    <h1 id="page-title">Overview</h1>
+    <a class="view-site" href="/" target="_blank">View Live Site ↗</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="tab-pane active">
+    <div class="stats-row">
+      <div class="stat"><div class="val">{{ active|length }}</div><div class="lbl">Active Listings</div></div>
+      <div class="stat"><div class="val">{{ sold|length }}</div><div class="lbl">Properties Sold</div></div>
+      <div class="stat"><div class="val">{{ testimonials|length }}</div><div class="lbl">Testimonials</div></div>
+      <div class="stat"><div class="val">{{ inquiries|length }}</div><div class="lbl">Inquiries</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Recent Inquiries</span></div>
+      <div class="panel-body">
+        {% if inquiries %}
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Date</th><th>Message</th></tr></thead>
+          <tbody>
+            {% for i in inquiries[-5:]|reverse %}
+            <tr>
+              <td>{{ i.name }}</td>
+              <td style="color:var(--accent)">{{ i.email }}</td>
+              <td style="color:var(--muted)">{{ i.date }}</td>
+              <td style="color:var(--muted);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.message }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--muted);font-size:14px">No inquiries yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="tab-profile" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Edit Profile</span></div>
+      <div class="panel-body">
+        <form method="POST" action="/admin/profile" enctype="multipart/form-data">
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name</label><input type="text" name="name" value="{{ realtor.name }}"/></div>
+            <div class="form-group"><label>Title</label><input type="text" name="title" value="{{ realtor.title }}"/></div>
+            <div class="form-group"><label>Tagline</label><input type="text" name="tagline" value="{{ realtor.tagline }}"/></div>
+            <div class="form-group"><label>Phone</label><input type="tel" name="phone" value="{{ realtor.phone }}"/></div>
+            <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ realtor.email }}"/></div>
+            <div class="form-group"><label>License #</label><input type="text" name="license" value="{{ realtor.license }}"/></div>
+            <div class="form-group"><label>Years Experience</label><input type="text" name="years" value="{{ realtor.years }}"/></div>
+            <div class="form-group"><label>Total Sales</label><input type="text" name="sales" value="{{ realtor.sales }}"/></div>
+            <div class="form-group"><label>Sales Volume</label><input type="text" name="volume" value="{{ realtor.volume }}"/></div>
+            <div class="form-group form-full"><label>Bio</label><textarea name="bio" rows="5">{{ realtor.bio }}</textarea></div>
+            <div class="form-group form-full" style="border:1px solid var(--border);border-radius:14px;padding:1.2rem;background:var(--dark4)">
+              <label style="font-size:13px;color:var(--accent);font-weight:600;margin-bottom:10px;display:block">🖼 Hero Background Image</label>
+              {% if realtor.hero_bg %}
+              <div style="margin-bottom:10px"><img src="{{ realtor.hero_bg }}" style="width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"/></div>
+              {% endif %}
+              <label>Upload New Image (jpg/png/webp)</label>
+              <input type="file" name="hero_bg_file" accept="image/*" style="margin-bottom:8px"/>
+              <label>Or paste image URL</label>
+              <input type="text" name="hero_bg_url" value="{{ realtor.hero_bg or '' }}" placeholder="https://..."/>
+            </div>
+            <div class="form-group form-full" style="border:1px solid var(--border);border-radius:14px;padding:1.2rem;background:var(--dark4)">
+              <label style="font-size:13px;color:var(--accent);font-weight:600;margin-bottom:10px;display:block">👤 Realtor Profile Photo</label>
+              {% if realtor.photo %}
+              <div style="margin-bottom:10px"><img src="{{ realtor.photo }}" style="width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid var(--accent)"/></div>
+              {% endif %}
+              <label>Upload Photo (jpg/png/webp)</label>
+              <input type="file" name="photo_file" accept="image/*" style="margin-bottom:8px"/>
+              <label>Or paste photo URL</label>
+              <input type="text" name="photo_url" value="{{ realtor.photo or '' }}" placeholder="https://..."/>
+            </div>
+          </div>
+          <div style="margin-top:1.2rem"><button class="btn btn-gold" type="submit">Save Profile</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTINGS -->
+  <div id="tab-listings" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">All Listings ({{ listings|length }})</span>
+        <button class="btn btn-gold btn-sm" onclick="openModal('add-listing-modal')">+ Add Listing</button>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table>
+          <thead><tr><th></th><th>Property</th><th>Price</th><th>Beds</th><th>Baths</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for p in listings %}
+            <tr>
+              <td><img class="listing-thumb" src="{{ p.image }}" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=400&q=60'"/></td>
+              <td>
+                <div style="font-weight:500">{{ p.title }}</div>
+                <div style="font-size:12px;color:var(--muted)">{{ p.address }}</div>
+              </td>
+              <td style="color:var(--accent);font-weight:500">{{ p.price }}</td>
+              <td>{{ p.beds }}</td>
+              <td>{{ p.baths }}</td>
+              <td><span class="badge badge-{{ p.status }}">{{ p.status|upper }}</span></td>
+              <td>
+                <button class="btn btn-sm edit-btn"
+                  data-id="{{ p.id }}"
+                  data-title="{{ p.title | e }}"
+                  data-address="{{ p.address | e }}"
+                  data-price="{{ p.price | e }}"
+                  data-beds="{{ p.beds }}"
+                  data-baths="{{ p.baths }}"
+                  data-sqft="{{ p.sqft | e }}"
+                  data-image="{{ p.image | e }}"
+                  data-description="{{ p.description | e }}"
+                  data-status="{{ p.status }}"
+                  style="background:var(--dark4);border:1px solid var(--border);color:var(--text);margin-right:4px">Edit</button>
+                <a href="/admin/listing/delete/{{ p.id }}" onclick="return confirm('Delete this listing?')" class="btn btn-sm btn-danger">Del</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div id="tab-testimonials" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Testimonials</span>
+        <button class="btn btn-gold btn-sm" onclick="openModal('add-testi-modal')">+ Add</button>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table>
+          <thead><tr><th>Client</th><th>Review</th><th>Rating</th><th></th></tr></thead>
+          <tbody>
+            {% for t in testimonials %}
+            <tr>
+              <td style="font-weight:500;white-space:nowrap">{{ t.name }}</td>
+              <td style="color:var(--muted);font-size:13px;max-width:380px">{{ t.text[:120] }}{% if t.text|length > 120 %}…{% endif %}</td>
+              <td style="color:var(--accent)">{{ '★' * t.rating }}</td>
+              <td><a href="/admin/testimonial/delete/{{ t.id }}" onclick="return confirm('Delete?')" class="btn btn-sm btn-danger">Del</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INQUIRIES -->
+  <div id="tab-inquiries" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">All Inquiries ({{ inquiries|length }})</span></div>
+      <div class="panel-body" style="padding:0">
+        {% if inquiries %}
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Date</th><th>Message</th></tr></thead>
+          <tbody>
+            {% for i in inquiries|reverse %}
+            <tr>
+              <td style="font-weight:500;white-space:nowrap">{{ i.name }}</td>
+              <td style="color:var(--accent)">{{ i.email }}</td>
+              <td style="color:var(--muted)">{{ i.phone or '—' }}</td>
+              <td style="color:var(--muted);white-space:nowrap">{{ i.date }}</td>
+              <td style="color:var(--muted);font-size:13px;max-width:300px">{{ i.message }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:2rem;text-align:center;color:var(--muted);font-size:14px">No inquiries yet. They'll appear here when visitors submit the contact form.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-settings" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Change Password</span></div>
+      <div class="panel-body">
+        <form method="POST" action="/admin/change-password" style="max-width:360px">
+          <div class="form-group" style="margin-bottom:12px"><label>Current Password</label><input type="password" name="current_password" required/></div>
+          <div class="form-group" style="margin-bottom:12px"><label>New Password</label><input type="password" name="new_password" required/></div>
+          <button class="btn btn-gold" type="submit">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LISTING MODAL -->
+<div class="modal-overlay" id="add-listing-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Listing</div>
+      <button class="modal-close" onclick="closeModal('add-listing-modal')">✕</button>
+    </div>
+    <form method="POST" action="/admin/listing/add" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Property Title</label><input type="text" name="title" required/></div>
+        <div class="form-group form-full"><label>Address</label><input type="text" name="address" required/></div>
+        <div class="form-group"><label>Price</label><input type="text" name="price" placeholder="$1,200,000" required/></div>
+        <div class="form-group"><label>Status</label>
+          <select name="status"><option value="active">Active</option><option value="sold">Sold</option></select>
+        </div>
+        <div class="form-group"><label>Bedrooms</label><input type="number" name="beds" min="1" required/></div>
+        <div class="form-group"><label>Bathrooms</label><input type="number" name="baths" min="1" required/></div>
+        <div class="form-group form-full"><label>Square Footage</label><input type="text" name="sqft" placeholder="3,500"/></div>
+        <div class="form-group form-full" style="border:1px solid var(--border);border-radius:14px;padding:1.2rem;background:var(--dark4)">
+          <label style="font-size:13px;font-weight:600;color:var(--accent);display:block;margin-bottom:10px">📸 Property Photos</label>
+          <label>Upload multiple photos at once</label>
+          <input type="file" name="gallery_files" accept="image/*" multiple style="margin-bottom:10px"/>
+          <label>Or add photo URLs (one per line)</label>
+          <textarea name="gallery_url" rows="3" placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg" style="width:100%;resize:vertical"></textarea>
+          <p style="font-size:11px;color:var(--muted);margin-top:6px">First photo will be the cover image shown on listings.</p>
+        </div>
+        <div class="form-group form-full"><label>Description</label><textarea name="description"></textarea></div>
+      </div>
+      <div style="margin-top:1.2rem;display:flex;gap:10px">
+        <button class="btn btn-gold" type="submit">Add Listing</button>
+        <button class="btn" type="button" onclick="closeModal('add-listing-modal')" style="background:var(--dark4);border:1px solid var(--border);color:var(--muted)">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT LISTING MODAL -->
+<div class="modal-overlay" id="edit-listing-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Listing</div>
+      <button class="modal-close" onclick="closeModal('edit-listing-modal')">✕</button>
+    </div>
+    <form method="POST" id="edit-listing-form" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Property Title</label><input type="text" name="title" id="e-title" required/></div>
+        <div class="form-group form-full"><label>Address</label><input type="text" name="address" id="e-address" required/></div>
+        <div class="form-group"><label>Price</label><input type="text" name="price" id="e-price" required/></div>
+        <div class="form-group"><label>Status</label>
+          <select name="status" id="e-status">
+            <option value="active">Active</option>
+            <option value="sold">Sold</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Bedrooms</label><input type="number" name="beds" id="e-beds" min="1" required/></div>
+        <div class="form-group"><label>Bathrooms</label><input type="number" name="baths" id="e-baths" min="1" required/></div>
+        <div class="form-group form-full"><label>Square Footage</label><input type="text" name="sqft" id="e-sqft"/></div>
+        <div class="form-group form-full" style="border:1px solid var(--border);border-radius:14px;padding:1.2rem;background:var(--dark4)">
+          <label style="font-size:13px;font-weight:600;color:var(--accent);display:block;margin-bottom:12px">📸 Property Photos</label>
+          <div id="e-gallery-current" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+          <label>Upload more photos</label>
+          <input type="file" name="gallery_files" accept="image/*" multiple id="e-image-file" style="margin-bottom:10px"/>
+          <label>Or add photo URL</label>
+          <input type="text" name="gallery_url" id="e-image" placeholder="https://..." style="margin-bottom:0"/>
+          <p style="font-size:11px;color:var(--muted);margin-top:6px">Click ✕ on a photo to remove it. First photo = cover.</p>
+        </div>
+        <div class="form-group form-full"><label>Description</label><textarea name="description" id="e-desc"></textarea></div>
+      </div>
+      <div style="margin-top:1.2rem;display:flex;gap:10px">
+        <button class="btn btn-gold" type="submit">Save Changes</button>
+        <button class="btn" type="button" onclick="closeModal('edit-listing-modal')" style="background:var(--dark4);border:1px solid var(--border);color:var(--muted)">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD TESTIMONIAL MODAL -->
+<div class="modal-overlay" id="add-testi-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Testimonial</div>
+      <button class="modal-close" onclick="closeModal('add-testi-modal')">✕</button>
+    </div>
+    <form method="POST" action="/admin/testimonial/add">
+      <div class="form-group" style="margin-bottom:12px"><label>Client Name</label><input type="text" name="name" required/></div>
+      <div class="form-group" style="margin-bottom:12px"><label>Review</label><textarea name="text" rows="4" required></textarea></div>
+      <div class="form-group" style="margin-bottom:1.2rem"><label>Rating</label>
+        <select name="rating"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option></select>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-gold" type="submit">Add</button>
+        <button class="btn" type="button" onclick="closeModal('add-testi-modal')" style="background:var(--dark4);border:1px solid var(--border);color:var(--muted)">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const tabs = {
+    'overview':'Overview','profile':'My Profile','listings':'Listings',
+    'testimonials':'Testimonials','inquiries':'Inquiries','settings':'Settings'
+  };
+
+  function showTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('page-title').textContent = tabs[name];
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+  });
+
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const d = this.dataset;
+      document.getElementById('edit-listing-form').action = '/admin/listing/edit/' + d.id;
+      document.getElementById('e-title').value = d.title;
+      document.getElementById('e-address').value = d.address;
+      document.getElementById('e-price').value = d.price;
+      document.getElementById('e-beds').value = d.beds;
+      document.getElementById('e-baths').value = d.baths;
+      document.getElementById('e-sqft').value = d.sqft;
+      document.getElementById('e-image').value = d.image;
+      document.getElementById('e-desc').value = d.description;
+      document.getElementById('e-status').value = d.status;
+      // Render existing gallery with remove checkboxes
+      const gallery = d.gallery && d.gallery.length ? d.gallery : (d.image ? [d.image] : []);
+      const galleryDiv = document.getElementById('e-gallery-current');
+      galleryDiv.innerHTML = '';
+      gallery.forEach((url, i) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:relative;width:90px;height:70px;flex-shrink:0';
+        wrap.innerHTML = '<img src="' + url + '" style="width:90px;height:70px;object-fit:cover;border-radius:8px;border:2px solid ' + (i===0?'var(--accent)':'var(--border)') + '" title="' + (i===0?'Cover photo':'') + '"/>\n          <input type="hidden" name="keep_photo" value="' + url + '"/>\n          <button type="button" onclick="removeGalleryPhoto(this)" title="Remove photo" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>\n          ' + (i===0?'<div style="position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px">COVER</div>':'');
+        galleryDiv.appendChild(wrap);
+      });
+      document.getElementById('e-image-file').value = '';
+      document.getElementById('e-image').value = '';
+      openModal('edit-listing-modal');
+    });
+  });
+
+  function removeGalleryPhoto(btn) {
+    const wrap = btn.closest('div[style*="position:relative"]');
+    const wasFirst = wrap.querySelector('img').style.borderColor.includes('accent') || 
+                     wrap.querySelector('img').style.border.includes('var(--accent)');
+    wrap.remove();
+    // If removed cover, mark next as cover
+    const remaining = document.querySelectorAll('#e-gallery-current > div');
+    if (wasFirst && remaining.length > 0) {
+      const firstImg = remaining[0].querySelector('img');
+      if (firstImg) firstImg.style.border = '2px solid var(--accent)';
+      if (!remaining[0].querySelector('.cover-label')) {
+        const lbl = document.createElement('div');
+        lbl.className = 'cover-label';
+        lbl.style.cssText = 'position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px';
+        lbl.textContent = 'COVER';
+        remaining[0].appendChild(lbl);
+      }
+    }
+  }
+
+  // auto-open correct tab from hash
+  const hash = window.location.hash.replace('#','');
+  if(hash && tabs[hash]) {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if(n.getAttribute('href') === '#'+hash) { n.classList.add('active'); }
+      else { n.classList.remove('active'); }
+    });
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-'+hash).classList.add('active');
+    document.getElementById('page-title').textContent = tabs[hash];
+  }
+</script>
+</body>
+</html>
