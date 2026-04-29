@@ -473,7 +473,10 @@
       gallery.forEach((url, i) => {
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:relative;width:90px;height:70px;flex-shrink:0';
-        wrap.innerHTML = '<img src="' + url + '" style="width:90px;height:70px;object-fit:cover;border-radius:8px;border:2px solid ' + (i===0?'var(--accent)':'var(--border)') + '" title="' + (i===0?'Cover photo':'') + '"/>\n          <input type="hidden" name="keep_photo" value="' + url + '"/>\n          <button type="button" onclick="removeGalleryPhoto(this)" title="Remove photo" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>\n          ' + (i===0?'<div style="position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px">COVER</div>':'');
+        wrap.innerHTML = \`<img src="\${url}" style="width:90px;height:70px;object-fit:cover;border-radius:8px;border:2px solid \${i===0?'var(--accent)':'var(--border)'}" title="\${i===0?'Cover photo':''}"/>
+          <input type="hidden" name="keep_photo" value="\${url}"/>
+          <button type="button" onclick="removeGalleryPhoto(this)" title="Remove photo" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>
+          \${i===0?'<div style="position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px">COVER</div>':''}\`;
         galleryDiv.appendChild(wrap);
       });
       document.getElementById('e-image-file').value = '';
@@ -515,4 +518,4 @@
   }
 </script>
 </body>
-</html>
+</html> 
