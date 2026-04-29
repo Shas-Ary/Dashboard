@@ -1,39 +1,123 @@
-from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
+from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify
 from functools import wraps
-import json, os, hashlib, re
+import os, hashlib, re
 from datetime import datetime
 from werkzeug.utils import secure_filename
+from supabase import create_client, Client
+import uuid
+from dotenv import load_dotenv
+
+load_dotenv()
+if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_KEY"):
+    print("Error: SUPABASE_URL and SUPABASE_KEY must be set in the environment variables.")
+    exit(1) 
+else:
+    print("Supabase configuration loaded successfully.")
 
 app = Flask(__name__)
-app.secret_key = "realtor_secret_key_change_in_production"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "realtor_secret_key_change_in_production")
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024
 
-DATA_FILE = "data.json"
-UPLOAD_FOLDER = "static/uploads"
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+# Supabase configuration
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+# Storage bucket name
+STORAGE_BUCKET = "realtor-uploads"
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif", "mp4"}
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
-def save_upload(file, prefix="img"):
+def upload_to_supabase(file, prefix="img"):
+    """Upload file to Supabase Storage and return public URL"""
     if file and file.filename and allowed_file(file.filename):
         ext = file.filename.rsplit(".", 1)[1].lower()
-        fname = f"{prefix}_{datetime.now().strftime("%Y%m%d%H%M%S")}.{ext}"
-        file.save(os.path.join(UPLOAD_FOLDER, fname))
-        return f"/static/uploads/{fname}"
+        # Generate unique filename
+        unique_name = f"{prefix}_{uuid.uuid4().hex[:12]}_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}"
+        
+        try:
+            # Read file data
+            file_data = file.read()
+            
+            # Upload to Supabase Storage
+            result = supabase.storage.from_(STORAGE_BUCKET).upload(
+                unique_name,
+                file_data,
+                {"content-type": file.content_type or f"image/{ext}"}
+            )
+            
+            # Get public URL
+            public_url = supabase.storage.from_(STORAGE_BUCKET).get_public_url(unique_name)
+            return public_url
+        except Exception as e:
+            print(f"Upload error: {e}")
+            return None
     return None
 
 # ---------- helpers ----------
 
-def load_data():
-    with open(DATA_FILE, "r") as f:
-        return json.load(f)
+def get_realtor_profile():
+    """Get realtor profile from Supabase"""
+    result = supabase.table("realtor_profile").select("*").limit(1).execute()
+    if result.data:
+        return result.data[0]
+    # Return default if not found
+    return {
+        "name": "Your Name",
+        "title": "Real Estate Agent",
+        "tagline": "Making Your Dreams Come Home",
+        "bio": "Professional realtor with years of experience.",
+        "phone": "(555) 123-4567",
+        "email": "agent@example.com",
+        "license": "DRE #12345678",
+        "years": "10+",
+        "sales": "200+",
+        "volume": "$50M+",
+        "photo": "",
+        "hero_bg": ""
+    }
 
-def save_data(data):
-    with open(DATA_FILE, "w") as f:
-        json.dump(data, f, indent=2)
+def update_realtor_profile(data):
+    """Update realtor profile in Supabase"""
+    # Check if profile exists
+    result = supabase.table("realtor_profile").select("id").limit(1).execute()
+    
+    if result.data:
+        # Update existing
+        supabase.table("realtor_profile").update(data).eq("id", result.data[0]["id"]).execute()
+    else:
+        # Insert new
+        supabase.table("realtor_profile").insert(data).execute()
+
+def get_admin_credentials():
+    """Get admin credentials from Supabase"""
+    result = supabase.table("admin_users").select("*").limit(1).execute()
+    if result.data:
+        return result.data[0]
+    return {"username": "admin", "password": hash_pw("admin123")}
+
+def get_listings():
+    """Get all listings from Supabase"""
+    result = supabase.table("listings").select("*").order("id", desc=True).execute()
+    return result.data if result.data else []
+
+def get_listing_by_id(listing_id):
+    """Get single listing by ID"""
+    result = supabase.table("listings").select("*").eq("id", listing_id).limit(1).execute()
+    return result.data[0] if result.data else None
+
+def get_testimonials():
+    """Get all testimonials from Supabase"""
+    result = supabase.table("testimonials").select("*").order("id", desc=True).execute()
+    return result.data if result.data else []
+
+def get_inquiries():
+    """Get all inquiries from Supabase"""
+    result = supabase.table("inquiries").select("*").order("id", desc=True).execute()
+    return result.data if result.data else []
 
 def login_required(f):
     @wraps(f)
@@ -50,34 +134,40 @@ def hash_pw(pw):
 
 @app.route("/")
 def index():
-    data = load_data()
-    active = [p for p in data["listings"] if p["status"] == "active"]
-    sold   = [p for p in data["listings"] if p["status"] == "sold"]
-    return render_template("index.html", realtor=data["realtor"],
+    realtor = get_realtor_profile()
+    listings = get_listings()
+    active = [p for p in listings if p["status"] == "active"]
+    sold = [p for p in listings if p["status"] == "sold"]
+    testimonials = get_testimonials()
+    
+    return render_template("index.html", realtor=realtor,
                            listings=active, sold=sold,
-                           testimonials=data["testimonials"])
+                           testimonials=testimonials)
 
 @app.route("/property/<int:pid>")
 def property_detail(pid):
-    data = load_data()
-    prop = next((p for p in data["listings"] if p["id"] == pid), None)
+    realtor = get_realtor_profile()
+    prop = get_listing_by_id(pid)
     if not prop:
         return redirect(url_for("index"))
-    related = [p for p in data["listings"] if p["id"] != pid and p["status"] == "active"][:3]
-    return render_template("property.html", property=prop, realtor=data["realtor"], related=related)
-
+    
+    listings = get_listings()
+    related = [p for p in listings if p["id"] != pid and p["status"] == "active"][:3]
+    return render_template("property.html", property=prop, realtor=realtor, related=related)
 
 @app.route("/listings")
 def listings_page():
-    data = load_data()
-    active = [p for p in data["listings"] if p["status"] == "active"]
-    sold   = [p for p in data["listings"] if p["status"] == "sold"]
+    realtor = get_realtor_profile()
+    listings = get_listings()
+    active = [p for p in listings if p["status"] == "active"]
+    sold = [p for p in listings if p["status"] == "sold"]
+    
     # Filter params
     min_price = request.args.get("min_price", "")
     max_price = request.args.get("max_price", "")
-    beds      = request.args.get("beds", "")
-    sort      = request.args.get("sort", "newest")
-    ptype     = request.args.get("type", "all")
+    beds = request.args.get("beds", "")
+    sort = request.args.get("sort", "newest")
+    ptype = request.args.get("type", "all")
 
     def price_val(p_str):
         if not p_str: return 0
@@ -85,36 +175,35 @@ def listings_page():
         return int(digits) if digits else 0
 
     if beds:
-        try: active = [p for p in active if int(p.get("beds","0")) >= int(beds)]
+        try: active = [p for p in active if int(p.get("beds", "0")) >= int(beds)]
         except: pass
     if min_price:
-        try: active = [p for p in active if price_val(p.get("price","0")) >= int(min_price)]
+        try: active = [p for p in active if price_val(p.get("price", "0")) >= int(min_price)]
         except: pass
     if max_price:
-        try: active = [p for p in active if price_val(p.get("price","0")) <= int(max_price)]
+        try: active = [p for p in active if price_val(p.get("price", "0")) <= int(max_price)]
         except: pass
 
     if sort == "price_asc":
-        active.sort(key=lambda p: price_val(p.get("price","0")))
+        active.sort(key=lambda p: price_val(p.get("price", "0")))
     elif sort == "price_desc":
-        active.sort(key=lambda p: price_val(p.get("price","0")), reverse=True)
+        active.sort(key=lambda p: price_val(p.get("price", "0")), reverse=True)
 
-    return render_template("listings.html", realtor=data["realtor"],
+    return render_template("listings.html", realtor=realtor,
                            listings=active, sold=sold,
                            total=len(active), filters=request.args)
 
 @app.route("/contact", methods=["POST"])
 def contact():
-    data = load_data()
-    data["inquiries"].append({
-        "id": len(data["inquiries"]) + 1,
+    inquiry_data = {
         "name": request.form.get("name"),
         "email": request.form.get("email"),
         "phone": request.form.get("phone", ""),
         "message": request.form.get("message"),
         "date": datetime.now().strftime("%b %d, %Y")
-    })
-    save_data(data)
+    }
+    
+    supabase.table("inquiries").insert(inquiry_data).execute()
     flash("Thanks! We'll be in touch soon.", "success")
     return redirect(url_for("index") + "#contact")
 
@@ -123,9 +212,9 @@ def contact():
 @app.route("/admin/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        data = load_data()
+        admin = get_admin_credentials()
         pw = hash_pw(request.form.get("password", ""))
-        if request.form.get("username") == data["admin"]["username"] and pw == data["admin"]["password"]:
+        if request.form.get("username") == admin["username"] and pw == admin["password"]:
             session["admin"] = True
             return redirect(url_for("dashboard"))
         flash("Invalid credentials.", "error")
@@ -141,21 +230,24 @@ def logout():
 @app.route("/admin")
 @login_required
 def dashboard():
-    data = load_data()
-    active = [p for p in data["listings"] if p["status"] == "active"]
-    sold   = [p for p in data["listings"] if p["status"] == "sold"]
-    return render_template("dashboard.html", realtor=data["realtor"],
-                           listings=data["listings"], active=active,
-                           sold=sold, testimonials=data["testimonials"],
-                           inquiries=data["inquiries"])
+    realtor = get_realtor_profile()
+    listings = get_listings()
+    active = [p for p in listings if p["status"] == "active"]
+    sold = [p for p in listings if p["status"] == "sold"]
+    testimonials = get_testimonials()
+    inquiries = get_inquiries()
+    
+    return render_template("dashboard.html", realtor=realtor,
+                           listings=listings, active=active,
+                           sold=sold, testimonials=testimonials,
+                           inquiries=inquiries)
 
 # ---------- admin — realtor profile ----------
 
 @app.route("/admin/profile", methods=["POST"])
 @login_required
 def update_profile():
-    data = load_data()
-    data["realtor"].update({
+    profile_data = {
         "name": request.form.get("name"),
         "title": request.form.get("title"),
         "tagline": request.form.get("tagline"),
@@ -166,26 +258,35 @@ def update_profile():
         "years": request.form.get("years"),
         "sales": request.form.get("sales"),
         "volume": request.form.get("volume"),
-    })
+    }
+    
     # Handle hero background image
     hero_url = request.form.get("hero_bg_url", "").strip()
     hero_file = request.files.get("hero_bg_file")
-    uploaded = save_upload(hero_file, "hero")
+    uploaded = upload_to_supabase(hero_file, "hero")
     if uploaded:
-        data["realtor"]["hero_bg"] = uploaded
+        profile_data["hero_bg"] = uploaded
     elif hero_url:
-        data["realtor"]["hero_bg"] = hero_url
+        profile_data["hero_bg"] = hero_url
+    else:
+        # Keep existing hero_bg
+        current = get_realtor_profile()
+        profile_data["hero_bg"] = current.get("hero_bg", "")
 
     # Handle realtor photo
     photo_url = request.form.get("photo_url", "").strip()
     photo_file = request.files.get("photo_file")
-    uploaded_photo = save_upload(photo_file, "photo")
+    uploaded_photo = upload_to_supabase(photo_file, "photo")
     if uploaded_photo:
-        data["realtor"]["photo"] = uploaded_photo
+        profile_data["photo"] = uploaded_photo
     elif photo_url:
-        data["realtor"]["photo"] = photo_url
+        profile_data["photo"] = photo_url
+    else:
+        # Keep existing photo
+        current = get_realtor_profile()
+        profile_data["photo"] = current.get("photo", "")
 
-    save_data(data)
+    update_realtor_profile(profile_data)
     flash("Profile updated.", "success")
     return redirect(url_for("dashboard") + "#profile")
 
@@ -194,28 +295,30 @@ def update_profile():
 @app.route("/admin/listing/add", methods=["POST"])
 @login_required
 def add_listing():
-    data = load_data()
     # Handle multiple photo uploads
     gallery = []
     for f_obj in request.files.getlist("gallery_files"):
-        url = save_upload(f_obj, "listing")
+        url = upload_to_supabase(f_obj, "listing")
         if url:
             gallery.append(url)
+    
     # Also accept extra URL fields
     for url in request.form.getlist("gallery_url"):
         url = url.strip()
         if url:
             gallery.append(url)
+    
     # Single image fallback
     single_file = request.files.get("image_file")
-    single_uploaded = save_upload(single_file, "listing")
+    single_uploaded = upload_to_supabase(single_file, "listing")
     single_url = single_uploaded or request.form.get("image", "").strip()
     if single_url and single_url not in gallery:
         gallery.insert(0, single_url)
+    
     if not gallery:
         gallery = ["https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"]
-    listing = {
-        "id": max((p["id"] for p in data["listings"]), default=0) + 1,
+    
+    listing_data = {
         "title": request.form.get("title"),
         "address": request.form.get("address"),
         "price": request.form.get("price"),
@@ -232,111 +335,117 @@ def add_listing():
             "rooms": []
         }
     }
-    data["listings"].append(listing)
-    save_data(data)
+    
+    supabase.table("listings").insert(listing_data).execute()
     flash("Listing added.", "success")
     return redirect(url_for("dashboard") + "#listings")
 
 @app.route("/admin/listing/edit/<int:lid>", methods=["POST"])
 @login_required
 def edit_listing(lid):
-    data = load_data()
-    for p in data["listings"]:
-        if p["id"] == lid:
-            # Start from existing gallery, remove deleted ones
-            keep = request.form.getlist("keep_photo")
-            gallery = [u for u in p.get("gallery", [p.get("image","")]) if u in keep]
-            # Add newly uploaded files
-            for f_obj in request.files.getlist("gallery_files"):
-                url = save_upload(f_obj, "listing")
-                if url:
-                    gallery.append(url)
-            # Add new URLs
-            for url in request.form.getlist("gallery_url"):
-                url = url.strip()
-                if url and url not in gallery:
-                    gallery.append(url)
-            if not gallery:
-                gallery = [p.get("image", "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80")]
-            p.update({
-                "title": request.form.get("title"),
-                "address": request.form.get("address"),
-                "price": request.form.get("price"),
-                "beds": request.form.get("beds"),
-                "baths": request.form.get("baths"),
-                "sqft": request.form.get("sqft"),
-                "description": request.form.get("description"),
-                "image": gallery[0],
-                "gallery": gallery,
-                "status": request.form.get("status"),
-            })
-            # Handle multi-room tour
-            enable_tour = "enable_tour" in request.form
-
-            # Start with existing rooms that should be kept
-            keep_room_ids = request.form.getlist("keep_room_id")
-            keep_room_ids = [int(rid) for rid in keep_room_ids if rid]
-            existing_rooms = p["tour"].get("rooms", [])
-            rooms = [r for r in existing_rooms if r["id"] in keep_room_ids]
-
-            # Update names of existing kept rooms
-            for room in rooms:
-                new_name = request.form.get(f"existing_room_name[{room['id']}]", "").strip()
-                if new_name:
-                    room["name"] = new_name
-
-            # Add newly uploaded rooms
-            new_room_names = request.form.getlist("new_room_name[]")
-            new_room_files = request.files.getlist("new_room_file[]")
-
-            # Find max room ID for auto-incrementing
-            max_id = max((r["id"] for r in rooms), default=0)
-
-            for name, file_obj in zip(new_room_names, new_room_files):
-                name = name.strip()
-                if name and file_obj and allowed_file(file_obj.filename):
-                    url = save_upload(file_obj, "tour_panorama")
-                    if url:
-                        max_id += 1
-                        rooms.append({
-                            "id": max_id,
-                            "name": name,
-                            "panorama": url
-                        })
-
-            # Update tour
-            p["tour"]["enabled"] = enable_tour and len(rooms) > 0
-            p["tour"]["rooms"] = rooms
-            break
-    save_data(data)
+    listing = get_listing_by_id(lid)
+    if not listing:
+        flash("Listing not found.", "error")
+        return redirect(url_for("dashboard"))
+    
+    # Start from existing gallery, remove deleted ones
+    keep = request.form.getlist("keep_photo")
+    gallery = [u for u in listing.get("gallery", [listing.get("image", "")]) if u in keep]
+    
+    # Add newly uploaded files
+    for f_obj in request.files.getlist("gallery_files"):
+        url = upload_to_supabase(f_obj, "listing")
+        if url:
+            gallery.append(url)
+    
+    # Add new URLs
+    for url in request.form.getlist("gallery_url"):
+        url = url.strip()
+        if url and url not in gallery:
+            gallery.append(url)
+    
+    if not gallery:
+        gallery = [listing.get("image", "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80")]
+    
+    # Handle multi-room tour
+    enable_tour = "enable_tour" in request.form
+    
+    # Start with existing rooms that should be kept
+    keep_room_ids = request.form.getlist("keep_room_id")
+    keep_room_ids = [int(rid) for rid in keep_room_ids if rid]
+    existing_rooms = listing.get("tour", {}).get("rooms", [])
+    rooms = [r for r in existing_rooms if r["id"] in keep_room_ids]
+    
+    # Update names of existing kept rooms
+    for room in rooms:
+        new_name = request.form.get(f"existing_room_name[{room['id']}]", "").strip()
+        if new_name:
+            room["name"] = new_name
+    
+    # Add newly uploaded rooms
+    new_room_names = request.form.getlist("new_room_name[]")
+    new_room_files = request.files.getlist("new_room_file[]")
+    
+    # Find max room ID for auto-incrementing
+    max_id = max((r["id"] for r in rooms), default=0)
+    
+    for name, file_obj in zip(new_room_names, new_room_files):
+        name = name.strip()
+        if name and file_obj and allowed_file(file_obj.filename):
+            url = upload_to_supabase(file_obj, "tour_panorama")
+            if url:
+                max_id += 1
+                rooms.append({
+                    "id": max_id,
+                    "name": name,
+                    "panorama": url
+                })
+    
+    updated_data = {
+        "title": request.form.get("title"),
+        "address": request.form.get("address"),
+        "price": request.form.get("price"),
+        "beds": request.form.get("beds"),
+        "baths": request.form.get("baths"),
+        "sqft": request.form.get("sqft"),
+        "description": request.form.get("description"),
+        "image": gallery[0],
+        "gallery": gallery,
+        "status": request.form.get("status"),
+        "tour": {
+            "enabled": enable_tour and len(rooms) > 0,
+            "rooms": rooms
+        }
+    }
+    
+    supabase.table("listings").update(updated_data).eq("id", lid).execute()
     flash("Listing updated.", "success")
     return redirect(url_for("dashboard") + "#listings")
 
 @app.route("/admin/listing/delete/<int:lid>")
 @login_required
 def delete_listing(lid):
-    data = load_data()
-    data["listings"] = [p for p in data["listings"] if p["id"] != lid]
-    save_data(data)
+    supabase.table("listings").delete().eq("id", lid).execute()
     flash("Listing deleted.", "success")
     return redirect(url_for("dashboard") + "#listings")
-
 
 @app.route("/admin/listing/delete-photo/<int:lid>", methods=["POST"])
 @login_required
 def delete_listing_photo(lid):
-    data = load_data()
     photo_url = request.form.get("photo_url", "")
-    for p in data["listings"]:
-        if p["id"] == lid:
-            gallery = p.get("gallery", [p.get("image", "")])
-            gallery = [u for u in gallery if u != photo_url]
-            if not gallery:
-                gallery = ["https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"]
-            p["gallery"] = gallery
-            p["image"] = gallery[0]
-            break
-    save_data(data)
+    listing = get_listing_by_id(lid)
+    
+    if listing:
+        gallery = listing.get("gallery", [listing.get("image", "")])
+        gallery = [u for u in gallery if u != photo_url]
+        if not gallery:
+            gallery = ["https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"]
+        
+        supabase.table("listings").update({
+            "gallery": gallery,
+            "image": gallery[0]
+        }).eq("id", lid).execute()
+    
     flash("Photo removed.", "success")
     return redirect(url_for("dashboard") + "#listings")
 
@@ -345,23 +454,20 @@ def delete_listing_photo(lid):
 @app.route("/admin/testimonial/add", methods=["POST"])
 @login_required
 def add_testimonial():
-    data = load_data()
-    data["testimonials"].append({
-        "id": max((t["id"] for t in data["testimonials"]), default=0) + 1,
+    testimonial_data = {
         "name": request.form.get("name"),
         "text": request.form.get("text"),
         "rating": int(request.form.get("rating", 5))
-    })
-    save_data(data)
+    }
+    
+    supabase.table("testimonials").insert(testimonial_data).execute()
     flash("Testimonial added.", "success")
     return redirect(url_for("dashboard") + "#testimonials")
 
 @app.route("/admin/testimonial/delete/<int:tid>")
 @login_required
 def delete_testimonial(tid):
-    data = load_data()
-    data["testimonials"] = [t for t in data["testimonials"] if t["id"] != tid]
-    save_data(data)
+    supabase.table("testimonials").delete().eq("id", tid).execute()
     flash("Testimonial deleted.", "success")
     return redirect(url_for("dashboard") + "#testimonials")
 
@@ -370,19 +476,22 @@ def delete_testimonial(tid):
 @app.route("/admin/change-password", methods=["POST"])
 @login_required
 def change_password():
-    data = load_data()
+    admin = get_admin_credentials()
     current = hash_pw(request.form.get("current_password", ""))
-    if current != data["admin"]["password"]:
+    
+    if current != admin["password"]:
         flash("Current password is incorrect.", "error")
         return redirect(url_for("dashboard") + "#settings")
+    
     new_pw = request.form.get("new_password", "")
-    data["admin"]["password"] = hash_pw(new_pw)
-    save_data(data)
+    new_hash = hash_pw(new_pw)
+    
+    supabase.table("admin_users").update({"password": new_hash}).eq("id", admin["id"]).execute()
     flash("Password changed successfully.", "success")
     return redirect(url_for("dashboard") + "#settings")
 
 if __name__ == "__main__":
-    print("Realtor Website running at: http://192.168.1.2:5000")
+    print("Realtor Website running at: localhost:5000")
     print("Admin panel at:             http://192.168.1.2:5000/admin")
     print("Default login — username: admin  password: admin123")
-    app.run(host="192.168.1.2", port=5000,)
+    app.run()
