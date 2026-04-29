@@ -1,12 +1,12 @@
 from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
 from functools import wraps
-import json, os, hashlib
+import json, os, hashlib, re
 from datetime import datetime
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = "realtor_secret_key_change_in_production"
-app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024
 
 DATA_FILE = "data.json"
 UPLOAD_FOLDER = "static/uploads"
@@ -65,6 +65,43 @@ def property_detail(pid):
         return redirect(url_for("index"))
     related = [p for p in data["listings"] if p["id"] != pid and p["status"] == "active"][:3]
     return render_template("property.html", property=prop, realtor=data["realtor"], related=related)
+
+
+@app.route("/listings")
+def listings_page():
+    data = load_data()
+    active = [p for p in data["listings"] if p["status"] == "active"]
+    sold   = [p for p in data["listings"] if p["status"] == "sold"]
+    # Filter params
+    min_price = request.args.get("min_price", "")
+    max_price = request.args.get("max_price", "")
+    beds      = request.args.get("beds", "")
+    sort      = request.args.get("sort", "newest")
+    ptype     = request.args.get("type", "all")
+
+    def price_val(p_str):
+        if not p_str: return 0
+        digits = re.sub(r"[^0-9]", "", str(p_str))
+        return int(digits) if digits else 0
+
+    if beds:
+        try: active = [p for p in active if int(p.get("beds","0")) >= int(beds)]
+        except: pass
+    if min_price:
+        try: active = [p for p in active if price_val(p.get("price","0")) >= int(min_price)]
+        except: pass
+    if max_price:
+        try: active = [p for p in active if price_val(p.get("price","0")) <= int(max_price)]
+        except: pass
+
+    if sort == "price_asc":
+        active.sort(key=lambda p: price_val(p.get("price","0")))
+    elif sort == "price_desc":
+        active.sort(key=lambda p: price_val(p.get("price","0")), reverse=True)
+
+    return render_template("listings.html", realtor=data["realtor"],
+                           listings=active, sold=sold,
+                           total=len(active), filters=request.args)
 
 @app.route("/contact", methods=["POST"])
 def contact():
@@ -189,7 +226,11 @@ def add_listing():
         "image": gallery[0],
         "gallery": gallery,
         "status": request.form.get("status", "active"),
-        "date": datetime.now().strftime("%b %d, %Y")
+        "date": datetime.now().strftime("%b %d, %Y"),
+        "tour": {
+            "enabled": False,
+            "rooms": []
+        }
     }
     data["listings"].append(listing)
     save_data(data)
@@ -229,6 +270,43 @@ def edit_listing(lid):
                 "gallery": gallery,
                 "status": request.form.get("status"),
             })
+            # Handle multi-room tour
+            enable_tour = "enable_tour" in request.form
+
+            # Start with existing rooms that should be kept
+            keep_room_ids = request.form.getlist("keep_room_id")
+            keep_room_ids = [int(rid) for rid in keep_room_ids if rid]
+            existing_rooms = p["tour"].get("rooms", [])
+            rooms = [r for r in existing_rooms if r["id"] in keep_room_ids]
+
+            # Update names of existing kept rooms
+            for room in rooms:
+                new_name = request.form.get(f"existing_room_name[{room['id']}]", "").strip()
+                if new_name:
+                    room["name"] = new_name
+
+            # Add newly uploaded rooms
+            new_room_names = request.form.getlist("new_room_name[]")
+            new_room_files = request.files.getlist("new_room_file[]")
+
+            # Find max room ID for auto-incrementing
+            max_id = max((r["id"] for r in rooms), default=0)
+
+            for name, file_obj in zip(new_room_names, new_room_files):
+                name = name.strip()
+                if name and file_obj and allowed_file(file_obj.filename):
+                    url = save_upload(file_obj, "tour_panorama")
+                    if url:
+                        max_id += 1
+                        rooms.append({
+                            "id": max_id,
+                            "name": name,
+                            "panorama": url
+                        })
+
+            # Update tour
+            p["tour"]["enabled"] = enable_tour and len(rooms) > 0
+            p["tour"]["rooms"] = rooms
             break
     save_data(data)
     flash("Listing updated.", "success")
@@ -304,7 +382,7 @@ def change_password():
     return redirect(url_for("dashboard") + "#settings")
 
 if __name__ == "__main__":
-    print("Realtor Website running at: http://localhost:5000")
-    print("Admin panel at:             http://localhost:5000/admin")
+    print("Realtor Website running at: http://192.168.1.2:5000")
+    print("Admin panel at:             http://192.168.1.2:5000/admin")
     print("Default login — username: admin  password: admin123")
-    app.run(debug=True)
+    app.run(host="192.168.1.2", port=5000,)

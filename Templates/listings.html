@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>All Listings | {{ realtor.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#1a56ff;--indigo:#6c63ff;--text:#0a0f1e;--muted:#5a6480;--subtle:#9aa3bc;--border:rgba(255,255,255,0.12);--white:#fff;--offwhite:#f4f6fc;}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--offwhite);color:var(--text);line-height:1.7;overflow-x:hidden;min-height:100vh}
+
+/* mesh */
+.mesh-bg{position:fixed;inset:0;z-index:-2;background:#f0f4ff}
+.mesh-orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.3;pointer-events:none;z-index:-1}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,#c7d8ff,#e0ebff);top:-200px;left:-200px;animation:o1 20s ease-in-out infinite}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,#d5c8ff,#ede8ff);bottom:-100px;right:-100px;animation:o2 25s ease-in-out infinite}
+@keyframes o1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
+@keyframes o2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-40px)}}
+
+/* glass */
+.glass{background:rgba(255,255,255,0.6);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.75);box-shadow:0 4px 24px rgba(31,38,135,0.07),inset 0 1px 0 rgba(255,255,255,0.9)}
+.glass-card{background:rgba(255,255,255,0.75);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,0.9);box-shadow:0 4px 20px rgba(31,38,135,0.06),inset 0 1px 0 rgba(255,255,255,0.95);border-radius:20px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:99;padding:0 2rem}
+.nav-inner{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:68px}
+.nav-logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--indigo));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;box-shadow:0 4px 14px rgba(26,86,255,0.3)}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-cta{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;padding:9px 22px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 4px 16px rgba(26,86,255,0.28);transition:all .2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(26,86,255,0.4)}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* hero banner */
+.page-hero{padding:5rem 2rem 3rem;text-align:center;position:relative}
+.page-hero .ph-eye{font-size:11px;letter-spacing:2.5px;font-weight:600;text-transform:uppercase;background:linear-gradient(90deg,var(--blue),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.8rem}
+.page-hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,5vw,60px);font-weight:700;letter-spacing:-2.5px;color:var(--text);line-height:1.05;margin-bottom:1rem}
+.page-hero h1 em{font-family:'Playfair Display',serif;font-style:italic;font-weight:400;background:linear-gradient(135deg,var(--blue),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-hero p{color:var(--muted);font-size:16px;max-width:480px;margin:0 auto}
+.breadcrumb{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--muted);margin-bottom:1rem}
+.breadcrumb a{color:var(--muted);text-decoration:none;transition:color .2s}
+.breadcrumb a:hover{color:var(--blue)}
+.breadcrumb span{color:var(--subtle);font-size:10px}
+
+/* layout */
+.listings-layout{max-width:1300px;margin:0 auto;padding:0 2rem 5rem;display:grid;grid-template-columns:280px 1fr;gap:2.5rem;align-items:start}
+@media(max-width:1024px){.listings-layout{grid-template-columns:1fr}}
+
+/* sidebar filters */
+.filters-panel{position:sticky;top:88px;border-radius:22px;padding:1.8rem;display:flex;flex-direction:column;gap:1.5rem}
+.filter-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--text);letter-spacing:-0.5px;margin-bottom:0.2rem}
+.filter-group{display:flex;flex-direction:column;gap:7px}
+.filter-group label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.filter-group select,.filter-group input{border:1px solid rgba(255,255,255,0.7);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:all .2s;background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);width:100%}
+.filter-group select:focus,.filter-group input:focus{border-color:rgba(26,86,255,0.4);background:rgba(255,255,255,0.9);box-shadow:0 0 0 3px rgba(26,86,255,0.08)}
+.filter-sep{height:1px;background:rgba(26,86,255,0.07);margin:0.3rem 0}
+.apply-btn{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;border:none;padding:12px;border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;box-shadow:0 4px 16px rgba(26,86,255,0.25)}
+.apply-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,86,255,0.38)}
+.clear-btn{color:var(--muted);text-decoration:none;font-size:13px;text-align:center;padding:8px;border-radius:100px;border:1px solid rgba(26,86,255,0.12);transition:all .2s;display:block;text-align:center}
+.clear-btn:hover{color:var(--blue);border-color:rgba(26,86,255,0.25)}
+
+/* results header */
+.results-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem}
+.results-count{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.results-count span{color:var(--blue)}
+.view-toggle{display:flex;gap:6px}
+.vt-btn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,0.8);background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;color:var(--muted)}
+.vt-btn.active,.vt-btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.sort-wrap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.sort-wrap select{border:1px solid rgba(255,255,255,0.8);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--text);font-family:inherit;background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);outline:none;cursor:pointer}
+
+/* grid view */
+.props-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.props-grid.list-view{grid-template-columns:1fr}
+.props-grid.list-view .prop-card{display:grid;grid-template-columns:280px 1fr}
+.props-grid.list-view .prop-img-wrap{height:100%;min-height:180px}
+@media(max-width:600px){.props-grid.list-view .prop-card{grid-template-columns:1fr}}
+
+/* prop card */
+.prop-card{border-radius:20px;overflow:hidden;transition:all .35s;opacity:0;transform:translateY(20px)}
+.prop-card.visible{opacity:1;transform:translateY(0)}
+.prop-card:hover{transform:translateY(-7px)!important;box-shadow:0 28px 60px rgba(31,38,135,0.17)!important}
+.prop-img-wrap{overflow:hidden;position:relative;height:220px}
+.prop-img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.prop-card:hover .prop-img{transform:scale(1.07)}
+.prop-tag{position:absolute;top:13px;left:13px;padding:5px 13px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.5px;backdrop-filter:blur(8px)}
+.tag-sale{background:rgba(255,255,255,0.92);color:var(--blue)}
+.tag-sold{background:rgba(10,15,30,0.82);color:#fff}
+.photo-count{position:absolute;bottom:11px;right:13px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.9);background:rgba(0,0,0,0.4);backdrop-filter:blur(6px)}
+.prop-body{padding:1.4rem 1.5rem}
+.prop-price{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;color:var(--text);margin-bottom:3px}
+.prop-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.prop-addr{font-size:13px;color:var(--muted);margin-bottom:1.1rem}
+.prop-specs{display:flex;border-top:1px solid rgba(26,86,255,0.07);padding-top:0.9rem;margin-bottom:1rem}
+.ps{flex:1;text-align:center;border-right:1px solid rgba(26,86,255,0.07)}
+.ps:last-child{border-right:none}
+.ps span{display:block;font-weight:700;font-size:14px;color:var(--text)}
+.ps small{font-size:10px;color:var(--subtle);text-transform:uppercase;letter-spacing:.5px}
+.prop-cta{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;padding:8px 18px;border-radius:100px;background:rgba(26,86,255,0.07);border:1px solid rgba(26,86,255,0.12);transition:all .2s}
+.prop-cta:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* list view extra */
+.props-grid.list-view .prop-desc{display:block}
+.prop-desc{display:none;font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1rem}
+
+/* no results */
+.no-results{grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)}
+.no-results .nr-icon{font-size:52px;margin-bottom:1rem}
+.no-results h3{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:0.5rem}
+
+/* sold section */
+.sold-section{margin-top:4rem}
+.sold-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid rgba(26,86,255,0.08)}
+.sold-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.8px}
+
+/* pagination placeholder */
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:3rem;flex-wrap:wrap}
+.pg-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(26,86,255,0.15);background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;text-decoration:none}
+.pg-btn:hover,.pg-btn.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* mobile filter toggle */
+.mob-filter-toggle{display:none;align-items:center;gap:8px;padding:10px 20px;border-radius:100px;font-size:14px;font-weight:600;color:var(--blue);border:1px solid rgba(26,86,255,0.2);background:rgba(255,255,255,0.7);backdrop-filter:blur(8px);cursor:pointer;margin-bottom:1.5rem;width:fit-content}
+@media(max-width:1024px){
+  .mob-filter-toggle{display:flex}
+  .filters-panel{display:none}
+  .filters-panel.open{display:flex}
+  .listings-layout{grid-template-columns:1fr;gap:1.5rem}
+  .filters-panel{position:relative;top:0}
+}
+@media(max-width:768px){
+  nav{padding:0 1rem}
+  .nav-links{display:none}
+  .page-hero{padding:3.5rem 1.2rem 2rem}
+  .page-hero h1{font-size:clamp(32px,9vw,48px);letter-spacing:-1.5px}
+  .listings-layout{padding:0 1.2rem 4rem}
+  .results-header{flex-direction:column;align-items:flex-start;gap:12px}
+  .props-grid{grid-template-columns:1fr;gap:14px}
+  .props-grid.list-view .prop-card{grid-template-columns:1fr}
+  .prop-img-wrap{height:200px}
+  .sold-section{margin-top:2.5rem}
+  .filters-panel{padding:1.4rem}
+}
+@media(max-width:400px){
+  .page-hero h1{font-size:30px}
+  .results-count{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="mesh-orb orb1"></div>
+<div class="mesh-orb orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner glass" style="border-radius:0 0 18px 18px;border-top:none;padding:0 1.5rem">
+    <a class="nav-logo" href="/"><div class="logo-mark">{{ realtor.name[0] }}</div>{{ realtor.name.split()[0] }} Realty</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/listings" class="active" style="color:var(--blue)">Listings</a></li>
+      <li><a href="/#about">About</a></li>
+      <li><a href="/#testimonials">Reviews</a></li>
+      <li><a href="/#areas">Areas</a></li>
+    </ul>
+    <a class="nav-cta" href="/#contact">Get In Touch</a>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="/">Home</a>
+    <span>›</span>
+    <span style="color:var(--text);font-weight:500">All Listings</span>
+  </div>
+  <div class="ph-eye">Properties</div>
+  <h1>All <em>Listings</em></h1>
+  <p>Browse {{ total }} available properties — filter by price, size, and type to find your perfect match.</p>
+</div>
+
+<!-- LAYOUT -->
+<div class="listings-layout">
+
+  <!-- FILTER SIDEBAR -->
+  <div>
+    <button class="mob-filter-toggle" onclick="this.nextElementSibling.classList.toggle('open')">⚙ Filters</button>
+    <form class="filters-panel glass" method="GET" action="/listings" id="filterForm">
+      <div>
+        <div class="filter-title">Filter Properties</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">{{ total }} results</div>
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <div class="filter-group">
+        <label>Min Price</label>
+        <select name="min_price" onchange="this.form.submit()">
+          <option value="">No Minimum</option>
+          <option value="500000" {% if filters.get('min_price')=='500000' %}selected{% endif %}>$500K+</option>
+          <option value="1000000" {% if filters.get('min_price')=='1000000' %}selected{% endif %}>$1M+</option>
+          <option value="2000000" {% if filters.get('min_price')=='2000000' %}selected{% endif %}>$2M+</option>
+          <option value="5000000" {% if filters.get('min_price')=='5000000' %}selected{% endif %}>$5M+</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Max Price</label>
+        <select name="max_price" onchange="this.form.submit()">
+          <option value="">No Maximum</option>
+          <option value="500000" {% if filters.get('max_price')=='500000' %}selected{% endif %}>Under $500K</option>
+          <option value="1000000" {% if filters.get('max_price')=='1000000' %}selected{% endif %}>Under $1M</option>
+          <option value="2000000" {% if filters.get('max_price')=='2000000' %}selected{% endif %}>Under $2M</option>
+          <option value="5000000" {% if filters.get('max_price')=='5000000' %}selected{% endif %}>Under $5M</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Min Bedrooms</label>
+        <select name="beds" onchange="this.form.submit()">
+          <option value="">Any</option>
+          <option value="1" {% if filters.get('beds')=='1' %}selected{% endif %}>1+</option>
+          <option value="2" {% if filters.get('beds')=='2' %}selected{% endif %}>2+</option>
+          <option value="3" {% if filters.get('beds')=='3' %}selected{% endif %}>3+</option>
+          <option value="4" {% if filters.get('beds')=='4' %}selected{% endif %}>4+</option>
+          <option value="5" {% if filters.get('beds')=='5' %}selected{% endif %}>5+</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select name="sort" onchange="this.form.submit()">
+          <option value="newest" {% if filters.get('sort','newest')=='newest' %}selected{% endif %}>Newest First</option>
+          <option value="price_asc" {% if filters.get('sort')=='price_asc' %}selected{% endif %}>Price: Low → High</option>
+          <option value="price_desc" {% if filters.get('sort')=='price_desc' %}selected{% endif %}>Price: High → Low</option>
+        </select>
+      </div>
+
+      <div class="filter-sep"></div>
+      <a class="clear-btn" href="/listings">Clear All Filters</a>
+    </form>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+    <div class="results-header">
+      <div class="results-count"><span>{{ listings|length }}</span> Active Properties</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="view-toggle">
+          <button class="vt-btn active" id="gridBtn" onclick="setView('grid')" title="Grid View">⊞</button>
+          <button class="vt-btn" id="listBtn" onclick="setView('list')" title="List View">☰</button>
+        </div>
+        <div class="sort-wrap">
+          <span>Sort:</span>
+          <select onchange="sortChange(this.value)">
+            <option value="newest" {% if filters.get('sort','newest')=='newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if filters.get('sort')=='price_asc' %}selected{% endif %}>Price ↑</option>
+            <option value="price_desc" {% if filters.get('sort')=='price_desc' %}selected{% endif %}>Price ↓</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE LISTINGS -->
+    <div class="props-grid" id="propsGrid">
+      {% for p in listings %}
+      <div class="prop-card glass-card">
+        <div class="prop-img-wrap">
+          <a href="/property/{{ p.id }}">
+            <img class="prop-img" src="{{ p.image }}" alt="{{ p.title }}" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800'"/>
+          </a>
+          <span class="prop-tag tag-sale">For Sale</span>
+          {% set g = p.gallery if p.gallery else [] %}
+          {% if g|length > 1 %}<span class="photo-count">📷 {{ g|length }}</span>{% endif %}
+        </div>
+        <div class="prop-body">
+          <div class="prop-price">{{ p.price }}</div>
+          <div class="prop-name">{{ p.title }}</div>
+          <div class="prop-addr">📍 {{ p.address }}</div>
+          <p class="prop-desc">{{ p.description[:120] }}...</p>
+          <div class="prop-specs">
+            <div class="ps"><span>{{ p.beds }}</span><small>Beds</small></div>
+            <div class="ps"><span>{{ p.baths }}</span><small>Baths</small></div>
+            <div class="ps"><span>{{ p.sqft }}</span><small>Sq Ft</small></div>
+          </div>
+          <a class="prop-cta" href="/property/{{ p.id }}">View Details →</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="no-results">
+        <div class="nr-icon">🏠</div>
+        <h3>No properties match your filters</h3>
+        <p style="margin-top:0.5rem"><a href="/listings" style="color:var(--blue);font-weight:600">Clear filters</a> to see all listings.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- SOLD PROPERTIES -->
+    {% if sold %}
+    <div class="sold-section">
+      <div class="sold-header">
+        <div class="sold-title">Recently Sold</div>
+        <span style="font-size:13px;color:var(--muted)">{{ sold|length }} properties</span>
+      </div>
+      <div class="props-grid" id="soldGrid">
+        {% for p in sold %}
+        <div class="prop-card glass-card">
+          <div class="prop-img-wrap">
+            <img class="prop-img" src="{{ p.image }}" alt="{{ p.title }}" style="filter:brightness(0.85)" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800'"/>
+            <span class="prop-tag tag-sold">SOLD · {{ p.date }}</span>
+          </div>
+          <div class="prop-body">
+            <div class="prop-price">{{ p.price }}</div>
+            <div class="prop-name">{{ p.title }}</div>
+            <div class="prop-addr">📍 {{ p.address }}</div>
+            <p class="prop-desc">{{ p.description[:120] }}...</p>
+            <div class="prop-specs">
+              <div class="ps"><span>{{ p.beds }}</span><small>Beds</small></div>
+              <div class="ps"><span>{{ p.baths }}</span><small>Baths</small></div>
+              <div class="ps"><span>{{ p.sqft }}</span><small>Sq Ft</small></div>
+            </div>
+            <a class="prop-cta" href="/property/{{ p.id }}">View Details →</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- FOOTER STRIP -->
+<div style="background:#03060f;padding:1.8rem 2rem;text-align:center;font-size:13px;color:rgba(255,255,255,0.3)">
+  <a href="/" style="color:rgba(255,255,255,0.5);text-decoration:none;margin-right:1.5rem">← Back to Home</a>
+  © 2025 {{ realtor.name }} · {{ realtor.license }}
+  <a href="/admin" style="color:rgba(255,255,255,0.25);text-decoration:none;margin-left:1.5rem">Admin</a>
+</div>
+
+<script>
+// Staggered fade-in
+const cards = document.querySelectorAll('.prop-card');
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting){
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.05});
+cards.forEach(c => io.observe(c));
+
+// Grid / list toggle
+function setView(v){
+  const g = document.getElementById('propsGrid');
+  const s = document.getElementById('soldGrid');
+  document.getElementById('gridBtn').classList.toggle('active', v==='grid');
+  document.getElementById('listBtn').classList.toggle('active', v==='list');
+  [g,s].forEach(el => { if(el){ el.classList.toggle('list-view', v==='list'); }});
+  localStorage.setItem('listingsView', v);
+}
+// Restore saved view
+const sv = localStorage.getItem('listingsView');
+if(sv) setView(sv);
+
+// Sort redirect
+function sortChange(val){
+  const u = new URL(window.location.href);
+  u.searchParams.set('sort', val);
+  window.location.href = u.toString();
+}
+</script>
+</body>
+</html>

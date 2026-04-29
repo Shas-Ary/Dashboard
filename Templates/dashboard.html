@@ -109,10 +109,27 @@
       cursor:pointer;line-height:1}
     .modal-close:hover{color:var(--text)}
 
+
+    .mob-menu-btn{display:none;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:var(--dark4);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:1.2rem;font-family:inherit}
+    .mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:998}
+    .mob-overlay.open{display:block}
+    @media(max-width:900px){
+      .form-grid.cols3{grid-template-columns:1fr 1fr}
+    }
     @media(max-width:768px){
-      .sidebar{display:none}
-      .main{margin-left:0}
+      .sidebar{position:fixed;left:-260px;top:0;height:100%;z-index:999;transition:left .3s;box-shadow:4px 0 24px rgba(0,0,0,0.15)}
+      .sidebar.mob-open{left:0}
+      .main{margin-left:0;padding:1rem}
       .form-grid,.form-grid.cols3{grid-template-columns:1fr}
+      .mob-menu-btn{display:flex}
+      .panel-header{flex-wrap:wrap;gap:8px}
+      table{font-size:13px}
+      td,th{padding:8px 10px}
+    }
+    @media(max-width:400px){
+      .main{padding:0.8rem}
+      .panel{padding:1rem}
+      input,select,textarea{font-size:16px}
     }
   </style>
 </head>
@@ -135,7 +152,9 @@
 </div>
 
 <!-- MAIN -->
+<div class="mob-overlay" id="mobOverlay" onclick="closeMobSidebar()"></div>
 <div class="main">
+  <button class="mob-menu-btn" onclick="document.querySelector('.sidebar').classList.add('mob-open');document.getElementById('mobOverlay').classList.add('open')">☰ Menu</button>
   <div class="page-header">
     <h1 id="page-title">Overview</h1>
     <a class="view-site" href="/" target="_blank">View Live Site ↗</a>
@@ -257,6 +276,8 @@
                   data-image="{{ p.image | e }}"
                   data-description="{{ p.description | e }}"
                   data-status="{{ p.status }}"
+                  data-tour-enabled="{{ 'true' if p.tour.enabled else 'false' }}"
+                  data-tour-rooms="{{ p.tour.rooms | tojson | forceescape }}"
                   style="background:var(--dark4);border:1px solid var(--border);color:var(--text);margin-right:4px">Edit</button>
                 <a href="/admin/listing/delete/{{ p.id }}" onclick="return confirm('Delete this listing?')" class="btn btn-sm btn-danger">Del</a>
               </td>
@@ -402,6 +423,22 @@
           <p style="font-size:11px;color:var(--muted);margin-top:6px">Click ✕ on a photo to remove it. First photo = cover.</p>
         </div>
         <div class="form-group form-full"><label>Description</label><textarea name="description" id="e-desc"></textarea></div>
+        <div class="form-group form-full" style="border:1px solid var(--border);border-radius:14px;padding:1.2rem;background:var(--dark4)">
+          <label style="font-size:13px;font-weight:600;color:var(--accent);display:block;margin-bottom:12px">🔄 3D Virtual Tour</label>
+          <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;padding:10px;background:var(--dark3);border-radius:8px">
+            <input type="checkbox" name="enable_tour" id="e-enable-tour" style="width:16px;height:16px;cursor:pointer"/>
+            <label for="e-enable-tour" style="margin:0;cursor:pointer;font-size:14px;font-weight:500;text-transform:none;letter-spacing:0">Enable 3D Tour for this property</label>
+          </div>
+          <div style="margin-bottom:1rem;padding:12px;background:var(--dark3);border-radius:8px">
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:block;margin-bottom:8px">Current Rooms:</label>
+            <div id="e-tour-current" style="display:flex;flex-wrap:wrap;gap:8px;min-height:40px"></div>
+          </div>
+          <div id="e-new-rooms" style="margin-bottom:1rem"></div>
+          <button type="button" onclick="addRoomField()" class="btn" style="background:var(--accent);color:#000;width:auto;padding:10px 18px;font-size:13px;margin-bottom:1rem;display:inline-flex;align-items:center;gap:6px;font-weight:600">
+            <span style="font-size:16px">+</span> Add Room
+          </button>
+          <p style="font-size:11px;color:var(--muted);margin:0;padding:8px;background:rgba(0,87,255,0.05);border-left:3px solid var(--accent);border-radius:4px">💡 Upload 360° panoramic images (equirectangular format, 2:1 ratio recommended). Supports JPG, PNG, WEBP. Name each room clearly (e.g., "Living Room", "Master Bedroom").</p>
+        </div>
       </div>
       <div style="margin-top:1.2rem;display:flex;gap:10px">
         <button class="btn btn-gold" type="submit">Save Changes</button>
@@ -446,6 +483,7 @@
     event.currentTarget.classList.add('active');
   }
 
+  function closeMobSidebar(){document.querySelector('.sidebar').classList.remove('mob-open');document.getElementById('mobOverlay').classList.remove('open')}
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -466,6 +504,31 @@
       document.getElementById('e-image').value = d.image;
       document.getElementById('e-desc').value = d.description;
       document.getElementById('e-status').value = d.status;
+      // Handle multi-room tour data
+      document.getElementById('e-enable-tour').checked = d.tourEnabled === 'true';
+      document.getElementById('e-new-rooms').innerHTML = '';
+
+      const tourDiv = document.getElementById('e-tour-current');
+      tourDiv.innerHTML = '';
+
+      const rooms = JSON.parse(d.tourRooms || '[]');
+      if (rooms.length === 0) {
+        tourDiv.innerHTML = '<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px">No rooms added yet</div>';
+      } else {
+        rooms.forEach(room => {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'position:relative;width:100px;height:80px;flex-shrink:0;border-radius:10px;overflow:hidden;border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,87,255,0.2)';
+          wrap.innerHTML = `
+            <img src="${room.panorama}" style="width:100%;height:100%;object-fit:cover;" title="${room.name}" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=200&q=80'"/>
+            <input type="hidden" name="keep_room_id" value="${room.id}"/>
+            <input type="hidden" name="existing_room_name[${room.id}]" value="${room.name}"/>
+            <button type="button" onclick="deleteRoom(${room.id})" title="Delete room" style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;border:2px solid var(--dark4);cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.3);transition:all .2s" onmouseover="this.style.background='#dc2626';this.style.transform='scale(1.1)'" onmouseout="this.style.background='#ef4444';this.style.transform='scale(1)'">✕</button>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));color:#fff;font-size:10px;padding:4px 6px;font-weight:600;text-align:center">${room.name}</div>
+          `;
+          tourDiv.appendChild(wrap);
+        });
+      }
+
       // Render existing gallery with remove checkboxes
       const gallery = d.gallery && d.gallery.length ? d.gallery : (d.image ? [d.image] : []);
       const galleryDiv = document.getElementById('e-gallery-current');
@@ -473,10 +536,10 @@
       gallery.forEach((url, i) => {
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:relative;width:90px;height:70px;flex-shrink:0';
-        wrap.innerHTML = \`<img src="\${url}" style="width:90px;height:70px;object-fit:cover;border-radius:8px;border:2px solid \${i===0?'var(--accent)':'var(--border)'}" title="\${i===0?'Cover photo':''}"/>
-          <input type="hidden" name="keep_photo" value="\${url}"/>
+        wrap.innerHTML = `<img src="${url}" style="width:90px;height:70px;object-fit:cover;border-radius:8px;border:2px solid ${i===0?'var(--accent)':'var(--border)'}" title="${i===0?'Cover photo':''}"/>
+          <input type="hidden" name="keep_photo" value="${url}"/>
           <button type="button" onclick="removeGalleryPhoto(this)" title="Remove photo" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>
-          \${i===0?'<div style="position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px">COVER</div>':''}\`;
+          ${i===0?'<div style="position:absolute;bottom:2px;left:2px;background:var(--accent);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px">COVER</div>':''}`;
         galleryDiv.appendChild(wrap);
       });
       document.getElementById('e-image-file').value = '';
@@ -505,6 +568,29 @@
     }
   }
 
+  function addRoomField() {
+    const container = document.getElementById('e-new-rooms');
+    const count = container.children.length;
+    const roomDiv = document.createElement('div');
+    roomDiv.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;padding:12px;background:var(--dark3);border-radius:8px;border:1px solid var(--border)';
+    roomDiv.innerHTML = `
+      <input type="text" name="new_room_name[]" placeholder="Room name (e.g., Living Room, Master Bedroom)" required style="font-size:14px"/>
+      <input type="file" name="new_room_file[]" accept="image/*" required style="font-size:13px"/>
+      <button type="button" onclick="this.parentElement.remove()" class="btn btn-sm" style="grid-column:1/-1;background:#ef4444;color:#fff;padding:8px 14px;border:none;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">✕ Remove Room</button>
+    `;
+    container.appendChild(roomDiv);
+  }
+
+  function deleteRoom(roomId) {
+    const keepInput = document.querySelector(`input[name="keep_room_id"][value="${roomId}"]`);
+    const nameInput = document.querySelector(`input[name="existing_room_name[${roomId}]"]`);
+    if (keepInput) keepInput.remove();
+    if (nameInput) nameInput.remove();
+
+    const wrap = event.target.closest('div[style*="position:relative"]');
+    if (wrap) wrap.remove();
+  }
+
   // auto-open correct tab from hash
   const hash = window.location.hash.replace('#','');
   if(hash && tabs[hash]) {
@@ -518,4 +604,4 @@
   }
 </script>
 </body>
-</html> 
+</html>

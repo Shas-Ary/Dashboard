@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -7,7 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Inter',sans-serif;background:#f8fafc;color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    body{font-family:'Inter',sans-serif;background:#f8fafc;color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:1.5rem}
     .bg-grid{position:absolute;inset:0;background-image:linear-gradient(#e2e8f0 1px,transparent 1px),linear-gradient(90deg,#e2e8f0 1px,transparent 1px);background-size:60px 60px;opacity:0.5}
     .bg-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,87,255,0.07) 0%,transparent 70%)}
     .card{position:relative;z-index:1;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:2.8rem 2.5rem;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(0,0,0,0.06)}
@@ -24,7 +24,8 @@
     .flash.error{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#dc2626}
     .back{text-align:center;margin-top:1.5rem;font-size:13px;color:#94a3b8}
     .back a{color:#0057ff;text-decoration:none;font-weight:500}
-  </style>
+  @media(max-width:480px){.card{padding:2rem 1.5rem;border-radius:18px}input{font-size:16px}}
+</style>
 </head>
 <body>
 <div class="bg-grid"></div>
