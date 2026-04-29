@@ -4,8 +4,8 @@
     "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"
   },
   "realtor": {
-    "name": "Victoria Harrington",
-    "title": "Luxury Real Estate Specialist",
+    "name": "John Rudy",
+    "title": "Rudy Properties",
     "tagline": "Turning Dreams Into Addresses",
     "bio": "With over 15 years of experience in luxury real estate, Victoria Harrington has built a reputation for delivering exceptional results. Her deep knowledge of the market, combined with an unparalleled commitment to her clients, ensures every transaction is handled with the utmost care and professionalism.",
     "phone": "+1 (555) 987-6543",
@@ -14,30 +14,10 @@
     "years": "15+",
     "sales": "320+",
     "volume": "$180M+",
-    "hero_bg": "/static/uploads/hero_20260412174417.jpg",
+    "hero_bg": "/static/uploads/hero_20260415191309.png",
     "photo": "/static/uploads/photo_20260412175201.jpg"
   },
   "listings": [
-    {
-      "id": 1,
-      "title": "Modern Beverly Hills Villa",
-      "address": "1240 Sunset Blvd, Beverly Hills, CA 90210",
-      "price": "$4,850,000",
-      "beds": "5",
-      "baths": "6",
-      "sqft": "6,200",
-      "description": "A stunning contemporary villa with panoramic city views, a resort-style pool, home theater, and chef's kitchen. No detail has been spared in this masterpiece.",
-      "image": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80",
-      "status": "active",
-      "date": "Jan 10, 2025",
-      "gallery": [
-        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80",
-        "/static/uploads/listing_20260412173822.png",
-        "/static/uploads/listing_20260412173822.jpg",
-        "/static/uploads/listing_20260412173822.jpg",
-        "/static/uploads/listing_20260412173822.jpg"
-      ]
-    },
     {
       "id": 2,
       "title": "Malibu Beachfront Estate",
@@ -52,7 +32,22 @@
       "date": "Jan 15, 2025",
       "gallery": [
         "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
-      ]
+      ],
+      "tour": {
+        "enabled": true,
+        "rooms": [
+          {
+            "id": 1,
+            "name": "Living room",
+            "panorama": "/static/uploads/tour_panorama_20260419195522.jpg"
+          },
+          {
+            "id": 2,
+            "name": "Living room 2",
+            "panorama": "/static/uploads/tour_panorama_20260419195522.jpg"
+          }
+        ]
+      }
     },
     {
       "id": 3,
@@ -68,7 +63,11 @@
       "date": "Feb 1, 2025",
       "gallery": [
         "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
-      ]
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
     },
     {
       "id": 4,
@@ -80,11 +79,15 @@
       "sqft": "12,000",
       "description": "An architectural triumph offering the pinnacle of luxury living. Featuring a private tennis court, multiple pools, a full spa, and a 12-car garage.",
       "image": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80",
-      "status": "sold",
+      "status": "active",
       "date": "Dec 15, 2024",
       "gallery": [
         "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80"
-      ]
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
     },
     {
       "id": 5,
@@ -100,7 +103,271 @@
       "date": "Nov 28, 2024",
       "gallery": [
         "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80"
-      ]
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Bottt",
+      "address": "dsafdsfa",
+      "price": "113223",
+      "beds": "4",
+      "baths": "5",
+      "sqft": "",
+      "description": "ddsssaaaaaaaaaa",
+      "image": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"
+      ],
+      "status": "active",
+      "date": "Apr 15, 2026",
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "sdASDDDDDDDDDDDD",
+      "address": "ASSSSSSSSSS",
+      "price": "$7,200,000",
+      "beds": "12",
+      "baths": "12",
+      "sqft": "",
+      "description": "12222222",
+      "image": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"
+      ],
+      "status": "active",
+      "date": "Apr 15, 2026",
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Westwood Realtor-Friendly Duplex",
+      "address": "1232 S La Jolla Ave, Los Angeles, CA 90035",
+      "price": "$1,650,000",
+      "beds": "6",
+      "baths": "4",
+      "sqft": "3,200",
+      "description": "Exceptional duplex in South Carthay. Modern interiors, private garden, and rooftop access. Owner is explicitly open to buyer agent commission (2.5%).",
+      "image": "https://images.unsplash.com/photo-1592595896551-12b371d546d5?w=800&q=80",
+      "status": "active",
+      "date": "Apr 16, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1592595896551-12b371d546d5?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "White Plains Luxury Condo",
+      "address": "1 Renaissance Sq Unit 15C, White Plains, NY 10601",
+      "price": "$1,200,000",
+      "beds": "2",
+      "baths": "2",
+      "sqft": "1,850",
+      "description": "High-rise living with floor-to-ceiling windows. 2% buyer agent commission offered. 30 mins to Grand Central, perfect for NYC commuters.",
+      "image": "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=800&q=80",
+      "status": "active",
+      "date": "Apr 16, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Bandra West Sea-Facing Apartment",
+      "address": "Carter Road, Bandra West, Mumbai 400050",
+      "price": "\u00e2\u201a\u00b912,50,00,000",
+      "beds": "4",
+      "baths": "4",
+      "sqft": "2,800",
+      "description": "Prime location in Mumbai's most sought-after neighborhood. 180-degree Arabian Sea views with wrap-around balconies and premium finishes.",
+      "image": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80",
+      "status": "active",
+      "date": "Apr 16, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Dubai Marina Gate II Penthouse",
+      "address": "Marina Gate II, Dubai Marina, Dubai",
+      "price": "$2,100,000",
+      "beds": "3",
+      "baths": "3",
+      "sqft": "2,400",
+      "description": "Ultra-modern penthouse with full marina views. High ROI potential for short-term rentals. Access to world-class amenities and infinity pool.",
+      "image": "https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80",
+      "status": "active",
+      "date": "Apr 16, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Silver Lake Modernist Duplex",
+      "address": "2415 Micheltorena St, Los Angeles, CA 90039",
+      "price": "$2,250,000",
+      "beds": "4",
+      "baths": "4",
+      "sqft": "3,100",
+      "description": "Architectural duplex in the heart of Silver Lake. Ideal for owner-occupant looking to rent out the second unit. Panoramic reservoir views.",
+      "image": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&q=80",
+      "status": "active",
+      "date": "Apr 15, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Upper West Side Townhouse",
+      "address": "115 W 117th St, New York, NY 10026",
+      "price": "$3,800,000",
+      "beds": "6",
+      "baths": "5",
+      "sqft": "4,500",
+      "description": "Exquisite three-family townhouse. Original details preserved with modern mechanicals. High rental income potential in a historic district.",
+      "image": "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?w=800&q=80",
+      "status": "active",
+      "date": "Apr 14, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "Palm Jumeirah Signature Villa",
+      "address": "Frond N, Palm Jumeirah, Dubai",
+      "price": "$12,400,000",
+      "beds": "5",
+      "baths": "6",
+      "sqft": "7,000",
+      "description": "Beachfront luxury with private pool and garden. Open-plan living with direct access to a private beach. The pinnacle of Dubai luxury.",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80",
+      "status": "active",
+      "date": "Apr 13, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 15,
+      "title": "Worli Sky-Villa",
+      "address": "Omkar 1973, Worli, Mumbai 400018",
+      "price": "\u00e2\u201a\u00b945,00,00,000",
+      "beds": "5",
+      "baths": "6",
+      "sqft": "5,500",
+      "description": "Ultra-luxury sky villa on a high floor. Features include a private plunge pool, servant quarters, and panoramic Sea Link views.",
+      "image": "https://images.unsplash.com/photo-1512914890251-2f96a9b0bbe2?w=800&q=80",
+      "status": "active",
+      "date": "Apr 12, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1512914890251-2f96a9b0bbe2?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 16,
+      "title": "Bronx Multi-Family Investment",
+      "address": "3215 Netherland Ave, Bronx, NY 10463",
+      "price": "$950,000",
+      "beds": "6",
+      "baths": "3",
+      "sqft": "2,800",
+      "description": "Solid investment opportunity. Brick two-family home with finished basement. Located near public transit and schools.",
+      "image": "https://images.unsplash.com/photo-1480074568708-e7b720bb3f09?w=800&q=80",
+      "status": "sold",
+      "date": "Apr 10, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1480074568708-e7b720bb3f09?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 17,
+      "title": "Echo Park Craftsman Duplex",
+      "address": "1512 Echo Park Ave, Los Angeles, CA 90026",
+      "price": "$1,450,000",
+      "beds": "4",
+      "baths": "2",
+      "sqft": "2,200",
+      "description": "Charm-filled Craftsman duplex with original wood details. Large lot with ADU potential. Walkable to Echo Park Lake.",
+      "image": "https://images.unsplash.com/photo-1448630360428-65ff211995e1?w=800&q=80",
+      "status": "active",
+      "date": "Apr 09, 2026",
+      "gallery": [
+        "https://images.unsplash.com/photo-1448630360428-65ff211995e1?w=800&q=80"
+      ],
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
+    },
+    {
+      "id": 18,
+      "title": "789 Beverly hills.test",
+      "address": "88 Pacific Coast Hwy, Malibu, CA 90265",
+      "price": "$7,200,000",
+      "beds": "1",
+      "baths": "22",
+      "sqft": "",
+      "description": "",
+      "image": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"
+      ],
+      "status": "active",
+      "date": "Apr 22, 2026",
+      "tour": {
+        "enabled": false,
+        "rooms": []
+      }
     }
   ],
   "testimonials": [
@@ -131,6 +398,22 @@
       "phone": "09622420429",
       "message": "snshsasf",
       "date": "Apr 12, 2026"
+    },
+    {
+      "id": 2,
+      "name": "Shahid Kirmani",
+      "email": "shahidkirmani87596@gmail.com",
+      "phone": "09622420429dd",
+      "message": "ijjjj",
+      "date": "Apr 16, 2026"
+    },
+    {
+      "id": 3,
+      "name": "Shahid",
+      "email": "shahidkirmani87596@gmail.com",
+      "phone": "09906487993",
+      "message": "jhsshdsdas",
+      "date": "Apr 22, 2026"
     }
   ]
 }

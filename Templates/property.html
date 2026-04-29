@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{{ property.title }} | {{ realtor.name }}</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{--accent:#0057ff;--accent-light:#e8f0ff;--text:#0f172a;--muted:#64748b;--subtle:#94a3b8;--border:#e2e8f0;--border2:#cbd5e1;--white:#fff;--offwhite:#f8fafc}
@@ -55,7 +56,7 @@
     .sidebar{position:sticky;top:86px}
     .agent-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:1.5rem;margin-bottom:1.2rem}
     .agent-top{display:flex;gap:14px;align-items:center;margin-bottom:1.5rem}
-    .agent-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
+    .agent-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0}
     .agent-name{font-size:16px;font-weight:600;color:var(--text)}
     .agent-title{font-size:13px;color:var(--muted)}
     .agent-license{font-size:12px;color:var(--accent);margin-top:2px}
@@ -68,6 +69,77 @@
     .divider{border:none;border-top:1px solid var(--border);margin:1rem 0}
     .phone-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--offwhite);border:1px solid var(--border);color:var(--text);padding:11px;border-radius:100px;font-size:14px;text-decoration:none;transition:all .2s;width:100%;font-weight:500}
     .phone-btn:hover{border-color:var(--accent);color:var(--accent)}
+    /* Embedded 3D Tour Window */
+    .tour-embed{position:relative;background:var(--text);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);border:1px solid var(--border)}
+    .tour-embed-viewer{width:100%;height:460px;position:relative;background:#000}
+    .tour-embed-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;cursor:pointer;transition:all .3s;z-index:10}
+    .tour-embed-overlay:hover{background:rgba(0,0,0,0.5)}
+    .tour-embed-overlay.hidden{opacity:0;pointer-events:none}
+    .tour-embed-play{width:100px;height:100px;background:linear-gradient(135deg,#0057ff,#00c6ff);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,87,255,0.5);transition:all .3s;border:4px solid rgba(255,255,255,0.2)}
+    .tour-embed-play:hover{transform:scale(1.1);box-shadow:0 16px 50px rgba(0,87,255,0.6)}
+    .tour-embed-play svg{margin-left:4px}
+    .tour-embed-label{color:#fff;font-size:18px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,0.3)}
+    .tour-embed-controls{background:#fff;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;border-top:1px solid var(--border)}
+    .tour-embed-info{flex:1}
+    .tour-embed-room-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+    .tour-embed-room-count{font-size:12px;color:var(--muted)}
+    .tour-embed-nav{display:flex;align-items:center;gap:8px}
+    .tour-nav-btn{background:var(--offwhite);border:1px solid var(--border);width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;color:var(--text)}
+    .tour-nav-btn:hover:not(:disabled){background:var(--white);border-color:var(--accent);color:var(--accent)}
+    .tour-nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+    .tour-fullscreen-btn{background:linear-gradient(135deg,#0057ff,#00c6ff);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;font-family:inherit}
+    .tour-fullscreen-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,87,255,0.3)}
+    
+    /* Professional 3D Tour Modal */
+    .tour-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.98);z-index:10000;align-items:center;justify-content:center}
+    .tour-modal.active{display:flex}
+    .tour-modal-content{width:100vw;height:100vh;background:#000;position:relative;display:flex;flex-direction:column}
+    
+    /* Tour Controls Bar */
+    .tour-controls{position:absolute;top:0;left:0;right:0;z-index:10002;background:linear-gradient(to bottom,rgba(0,0,0,0.8) 0%,rgba(0,0,0,0.4) 70%,transparent 100%);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:2rem}
+    .tour-controls-left{display:flex;align-items:center;gap:1.5rem;flex:1}
+    .tour-logo{color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;opacity:0.9}
+    .tour-logo-icon{width:24px;height:24px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
+    .tour-info{color:#fff;flex:1}
+    .tour-room-name{font-size:18px;font-weight:600;margin-bottom:2px}
+    .tour-room-count{font-size:13px;opacity:0.7}
+    .tour-close{background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;color:#fff;transition:all .3s;flex-shrink:0}
+    .tour-close:hover{background:rgba(255,255,255,0.25);transform:rotate(90deg)}
+    
+    /* Panorama Container */
+    #panorama{width:100%;height:100%;flex:1;position:relative}
+    .pnlm-container{cursor:grab !important}
+    .pnlm-container.pnlm-grabbing{cursor:grabbing !important}
+    
+    /* Room Navigation Sidebar */
+    .room-nav{position:absolute;left:2rem;bottom:2rem;z-index:10002;max-width:280px}
+    .room-nav-header{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.8rem;opacity:0.7;font-weight:600}
+    .room-list{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 200px);overflow-y:auto;padding-right:8px}
+    .room-list::-webkit-scrollbar{width:4px}
+    .room-list::-webkit-scrollbar-track{background:rgba(255,255,255,0.1);border-radius:2px}
+    .room-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border-radius:2px}
+    .room-item{background:rgba(0,0,0,0.6);backdrop-filter:blur(20px);border:2px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:12px}
+    .room-item:hover{background:rgba(0,0,0,0.7);border-color:rgba(255,255,255,0.3);transform:translateX(4px)}
+    .room-item.active{background:rgba(0,87,255,0.9);border-color:var(--accent);box-shadow:0 4px 20px rgba(0,87,255,0.5)}
+    .room-item.active:hover{background:rgba(0,87,255,1)}
+    .room-thumb{width:60px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0}
+    .room-details{flex:1;min-width:0}
+    .room-name{color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .room-label{font-size:11px;opacity:0.7;color:#fff;text-transform:uppercase;letter-spacing:0.5px}
+    
+    /* Loading State */
+    .tour-loading{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:10001;transition:opacity .5s}
+    .tour-loading.hidden{opacity:0;pointer-events:none}
+    .loading-spinner{width:50px;height:50px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    /* Tour Navigation Arrows */
+    .tour-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10002;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);width:50px;height:50px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;transition:all .3s}
+    .tour-arrow:hover{background:rgba(0,87,255,0.8);border-color:var(--accent);transform:translateY(-50%) scale(1.1)}
+    .tour-arrow-prev{left:2rem}
+    .tour-arrow-next{right:2rem}
+    .tour-arrow.disabled{opacity:0.3;pointer-events:none}
+    
     .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:1.5rem}
     .rel-card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;text-decoration:none;transition:all .3s;display:block}
     .rel-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.08);border-color:transparent}
@@ -80,166 +152,534 @@
     .flash{padding:12px 1.5rem;font-size:14px;border-radius:12px;margin-bottom:1rem}
     .flash.success{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);color:#16a34a}
     footer{text-align:center;padding:2.5rem;font-size:13px;color:var(--subtle);border-top:1px solid var(--border);margin-top:3rem}
-    @media(max-width:768px){.nav-links{display:none}.prop-hero{height:380px}.prop-hero-price{font-size:34px}}
+    
+    .lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;padding:2rem}
+    .lightbox img{max-width:90%;max-height:90%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+    .lightbox-close{position:absolute;top:2rem;right:2rem;background:#fff;border:none;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:24px;color:var(--text);display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .lightbox-close:hover{background:var(--accent);color:#fff;transform:rotate(90deg)}
+    
+    @media(max-width:1024px){
+      .prop-layout{grid-template-columns:1fr}
+      .sidebar{position:relative;top:0}
+      .room-nav{left:1rem;bottom:1rem;max-width:240px}
+      .tour-controls{padding:1rem}
+      .tour-arrow{width:40px;height:40px;font-size:20px}
+      .tour-arrow-prev{left:1rem}
+      .tour-arrow-next{right:1rem}
+    }
+    @media(max-width:768px){
+      nav{padding:0 1rem}
+      .nav-links{display:none}
+      .prop-hero{height:320px}
+      .prop-hero-price{font-size:30px;letter-spacing:-1px}
+      .prop-hero-title{font-size:16px}
+      .prop-hero-info{bottom:1.5rem;left:1.5rem;right:1.5rem}
+      .prop-layout{padding:1.5rem 1.2rem 3rem}
+      .specs-bar{flex-wrap:wrap}
+      .spec-item{min-width:33%;border-bottom:1px solid var(--border)}
+      .gallery{grid-template-columns:1fr 1fr}
+      .gallery img{height:120px}
+      .related-grid{grid-template-columns:1fr}
+      .breadcrumb{padding:1rem 1.2rem 0}
+      .room-nav{max-width:200px}
+      .room-item{padding:8px}
+      .room-thumb{width:50px;height:40px}
+      .room-name{font-size:13px}
+      .tour-controls{flex-direction:column;align-items:flex-start;gap:1rem}
+      .tour-arrow{display:none}
+      .tour-embed-viewer{height:320px}
+      .tour-embed-controls{flex-direction:column;align-items:stretch;gap:1rem}
+      .tour-embed-nav{justify-content:space-between}
+      .tour-fullscreen-btn{width:100%}
+    }
+    @media(max-width:400px){
+      .prop-hero{height:260px}
+      .room-nav{display:none}
+    }
   </style>
 </head>
 <body>
 
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/"><div class="nav-logo-dot"></div>{{ realtor.name.split()[0] }} Realty</a>
+    <a href="/" class="nav-logo"><div class="nav-logo-dot"></div> {{ realtor.name }}</a>
     <ul class="nav-links">
       <li><a href="/#listings">Listings</a></li>
-      <li><a href="/#sold">Sold</a></li>
       <li><a href="/#about">About</a></li>
-      <li><a href="/#contact">Contact</a></li>
+      <li><a href="/#testimonials">Testimonials</a></li>
     </ul>
-    <a class="nav-cta" href="/#contact">Get in Touch</a>
+    <a href="/#contact" class="nav-cta">Contact</a>
   </div>
 </nav>
 
 <div class="prop-hero">
-  <img src="{{ property.image }}" alt="{{ property.title }}" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80'"/>
+  <img src="{{ property.image }}" alt="{{ property.title }}"/>
   <div class="prop-hero-overlay"></div>
-  <span class="prop-hero-badge {{ 'badge-sold' if property.status == 'sold' else 'badge-active' }}">
-    {{ 'Sold' if property.status == 'sold' else 'For Sale' }}
-  </span>
+  <div class="prop-hero-badge {% if property.status == 'active' %}badge-active{% else %}badge-sold{% endif %}">
+    {{ property.status }}
+  </div>
   <div class="prop-hero-info">
     <div class="prop-hero-price">{{ property.price }}</div>
     <div class="prop-hero-title">{{ property.title }}</div>
-    <div class="prop-hero-address">📍 {{ property.address }}</div>
+    <div class="prop-hero-address">{{ property.address }}</div>
   </div>
 </div>
 
 <div class="breadcrumb">
-  <a href="/">Home</a><span>/</span>
-  <a href="/#listings">Listings</a><span>/</span>
-  <span style="color:var(--text)">{{ property.title }}</span>
+  <a href="/">Home</a> <span>/</span> <a href="/#listings">Listings</a> <span>/</span> {{ property.title }}
 </div>
 
 <div class="prop-layout">
-  <div>
+  <main>
     <div class="specs-bar">
-      <div class="spec-item"><div class="spec-val">{{ property.beds }}</div><div class="spec-lbl">Bedrooms</div></div>
-      <div class="spec-item"><div class="spec-val">{{ property.baths }}</div><div class="spec-lbl">Bathrooms</div></div>
-      <div class="spec-item"><div class="spec-val">{{ property.sqft }}</div><div class="spec-lbl">Sq Ft</div></div>
-      <div class="spec-item"><div class="spec-val">{{ property.price }}</div><div class="spec-lbl">Price</div></div>
-      <div class="spec-item"><div class="spec-val" style="font-size:14px">{{ property.date }}</div><div class="spec-lbl">Listed</div></div>
+      <div class="spec-item">
+        <div class="spec-val">{{ property.beds }}</div>
+        <div class="spec-lbl">Bedrooms</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-val">{{ property.baths }}</div>
+        <div class="spec-lbl">Bathrooms</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-val">{{ property.sqft or '—' }}</div>
+        <div class="spec-lbl">Sq Ft</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-val">{{ property.date }}</div>
+        <div class="spec-lbl">Listed</div>
+      </div>
     </div>
 
     <div class="section">
-      <div class="section-title">About this Property</div>
+      <div class="section-title">Description</div>
       <p class="desc-text">{{ property.description }}</p>
     </div>
 
     <div class="section">
-      <div class="section-title">Property Features</div>
+      <div class="section-title">Features</div>
       <div class="features-grid">
-        <div class="feature-item"><div class="feature-icon"></div>{{ property.beds }} Bedrooms</div>
-        <div class="feature-item"><div class="feature-icon"></div>{{ property.baths }} Bathrooms</div>
-        <div class="feature-item"><div class="feature-icon"></div>{{ property.sqft }} sq ft</div>
-        <div class="feature-item"><div class="feature-icon"></div>Modern Kitchen</div>
-        <div class="feature-item"><div class="feature-icon"></div>Private Garage</div>
-        <div class="feature-item"><div class="feature-icon"></div>Central Air & Heat</div>
-        <div class="feature-item"><div class="feature-icon"></div>Hardwood Floors</div>
-        <div class="feature-item"><div class="feature-icon"></div>Laundry In-Unit</div>
-        <div class="feature-item"><div class="feature-icon"></div>Private Backyard</div>
-        <div class="feature-item"><div class="feature-icon"></div>High-Speed Internet</div>
-        <div class="feature-item"><div class="feature-icon"></div>Security System</div>
-        <div class="feature-item"><div class="feature-icon"></div>Pet Friendly</div>
+        <div class="feature-item"><div class="feature-icon"></div> Central Air Conditioning</div>
+        <div class="feature-item"><div class="feature-icon"></div> Smart Home System</div>
+        <div class="feature-item"><div class="feature-icon"></div> Hardwood Floors</div>
+        <div class="feature-item"><div class="feature-icon"></div> Gourmet Kitchen</div>
+        <div class="feature-item"><div class="feature-icon"></div> Master Suite</div>
+        <div class="feature-item"><div class="feature-icon"></div> Walk-in Closets</div>
       </div>
     </div>
 
-    {% set photos = property.gallery if property.gallery else [property.image] %}
-    {% if photos|length > 1 %}
     <div class="section">
-      <div class="section-title">Photo Gallery ({{ photos|length }} photos)</div>
-      <div class="gallery" id="gallery-grid">
-        {% for photo in photos %}
-        <img src="{{ photo }}" alt="Photo {{ loop.index }}"
-             onclick="openLightbox('{{ photo }}')"
-             onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80'"/>
+      <div class="section-title">Gallery</div>
+      <div class="gallery">
+        {% for photo in property.gallery %}
+        <img src="{{ photo }}" alt="Property photo" onclick="openLightbox('{{ photo }}')"/>
         {% endfor %}
+      </div>
+    </div>
+
+    {% if property.tour.enabled and property.tour.rooms %}
+    <div class="section">
+      <div class="section-title">Virtual 3D Tour</div>
+      <div class="tour-embed">
+        <div class="tour-embed-viewer" id="embed-panorama"></div>
+        <div class="tour-embed-overlay" id="tour-overlay">
+          <div class="tour-embed-play" onclick="activateTour()">
+            <svg width="48" height="48" fill="white" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+          <div class="tour-embed-label">Click to Explore in 3D</div>
+        </div>
+        <div class="tour-embed-controls">
+          <div class="tour-embed-info">
+            <div class="tour-embed-room-name" id="embed-room-name">{{ property.tour.rooms[0].name }}</div>
+            <div class="tour-embed-room-count">
+              <span id="embed-count">1</span> / <span id="embed-total">{{ property.tour.rooms | length }}</span>
+            </div>
+          </div>
+          <div class="tour-embed-nav">
+            <button class="tour-nav-btn" id="embed-prev" onclick="embedNavigateRoom(-1)" disabled>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button class="tour-nav-btn" id="embed-next" onclick="embedNavigateRoom(1)">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button class="tour-fullscreen-btn" onclick="openTourModal()">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+              Fullscreen
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     {% endif %}
 
-    <!-- Lightbox -->
-    <div id="lightbox" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out">
-      <img id="lightbox-img" style="max-width:90vw;max-height:90vh;border-radius:12px;object-fit:contain"/>
-    </div>
-
     <div class="section">
       <div class="section-title">Location</div>
       <div class="map-box">
-        <div style="font-size:28px">📍</div>
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
         <div>{{ property.address }}</div>
-        <a href="https://maps.google.com/?q={{ property.address }}" target="_blank" style="color:var(--accent);font-size:13px;text-decoration:none;font-weight:500">View on Google Maps →</a>
       </div>
     </div>
-  </div>
+
+    {% if related %}
+    <div class="section">
+      <div class="section-title">Related Properties</div>
+      <div class="related-grid">
+        {% for p in related %}
+        <a href="/property/{{ p.id }}" class="rel-card">
+          <img src="{{ p.image }}" alt="{{ p.title }}" class="rel-img"/>
+          <div class="rel-body">
+            <div class="rel-price">{{ p.price }}</div>
+            <div class="rel-title">{{ p.title }}</div>
+            <div class="rel-address">{{ p.address }}</div>
+            <div class="rel-specs">
+              <span>{{ p.beds }} beds</span>
+              <span>•</span>
+              <span>{{ p.baths }} baths</span>
+              {% if p.sqft %}<span>•</span><span>{{ p.sqft }} sqft</span>{% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </main>
 
   <aside class="sidebar">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for cat, msg in messages %}
-        <div class="flash {{ cat }}">{{ msg }}</div>
-      {% endfor %}
-    {% endwith %}
-
     <div class="agent-card">
       <div class="agent-top">
-        <div class="agent-avatar">{{ realtor.name[0] }}{{ realtor.name.split()[-1][0] }}</div>
+        {% if realtor.photo %}
+        <img src="{{ realtor.photo }}" alt="{{ realtor.name }}" class="agent-avatar"/>
+        {% else %}
+        <div class="agent-avatar">{{ realtor.name[0] }}</div>
+        {% endif %}
         <div>
           <div class="agent-name">{{ realtor.name }}</div>
           <div class="agent-title">{{ realtor.title }}</div>
           <div class="agent-license">{{ realtor.license }}</div>
         </div>
       </div>
-      <a class="phone-btn" href="tel:{{ realtor.phone }}">📞 {{ realtor.phone }}</a>
-      <hr class="divider"/>
-      <form class="contact-form" action="/contact" method="POST">
-        <input type="text" name="name" placeholder="Your Name" required/>
-        <input type="email" name="email" placeholder="Your Email" required/>
-        <input type="tel" name="phone" placeholder="Phone (optional)"/>
-        <textarea name="message" rows="3">I'm interested in: {{ property.title }} at {{ property.address }}.</textarea>
-        <button class="btn-blue" type="submit">Request Info →</button>
-      </form>
-    </div>
 
-    <div class="agent-card">
-      <div class="section-title" style="margin-bottom:1rem">Schedule a Tour</div>
-      <form class="contact-form" action="/contact" method="POST">
+      <form action="/contact" method="POST" class="contact-form">
         <input type="text" name="name" placeholder="Your Name" required/>
-        <input type="email" name="email" placeholder="Your Email" required/>
-        <input type="date" name="phone" style="color-scheme:light"/>
-        <input type="hidden" name="message" value="Tour request for: {{ property.title }}"/>
-        <button class="btn-blue" type="submit">Book Tour →</button>
+        <input type="email" name="email" placeholder="Email Address" required/>
+        <input type="tel" name="phone" placeholder="Phone Number"/>
+        <textarea name="message" placeholder="I'm interested in this property..."></textarea>
+        <button type="submit" class="btn-blue">Send Message</button>
       </form>
+
+      <div class="divider"></div>
+      <a href="tel:{{ realtor.phone }}" class="phone-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        {{ realtor.phone }}
+      </a>
     </div>
   </aside>
 </div>
 
-{% if related %}
-<div style="max-width:1240px;margin:0 auto;padding:0 2rem 4rem">
-  <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:0.5rem">More Listings</div>
-  <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px;margin-bottom:1.5rem">You May Also <span style="color:var(--accent)">Like</span></div>
-  <div class="related-grid">
-    {% for p in related %}
-    <a class="rel-card" href="/property/{{ p.id }}">
-      <img class="rel-img" src="{{ p.image }}" alt="{{ p.title }}" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80'"/>
-      <div class="rel-body">
-        <div class="rel-price">{{ p.price }}</div>
-        <div class="rel-title">{{ p.title }}</div>
-        <div class="rel-address">📍 {{ p.address }}</div>
-        <div class="rel-specs"><span>🛏 {{ p.beds }} beds</span><span>🚿 {{ p.baths }} baths</span><span>📐 {{ p.sqft }} sqft</span></div>
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt=""/>
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+</div>
+
+<!-- 3D Tour Modal -->
+{% if property.tour.enabled and property.tour.rooms %}
+<div id="tour-modal" class="tour-modal">
+  <div class="tour-modal-content">
+    <!-- Controls Bar -->
+    <div class="tour-controls">
+      <div class="tour-controls-left">
+        <div class="tour-logo">
+          <div class="tour-logo-icon">360°</div>
+          <span>{{ property.title }}</span>
+        </div>
       </div>
-    </a>
-    {% endfor %}
+      <div class="tour-info">
+        <div class="tour-room-name" id="current-room-name"></div>
+        <div class="tour-room-count">Room <span id="room-count">1</span> of <span id="room-total">1</span></div>
+      </div>
+      <button class="tour-close" onclick="closeTourModal()">&times;</button>
+    </div>
+
+    <!-- Navigation Arrows -->
+    <button class="tour-arrow tour-arrow-prev" id="prev-room" onclick="navigateRoom(-1)">‹</button>
+    <button class="tour-arrow tour-arrow-next" id="next-room" onclick="navigateRoom(1)">›</button>
+
+    <!-- Panorama -->
+    <div id="panorama"></div>
+    
+    <!-- Loading State -->
+    <div class="tour-loading" id="tour-loading">
+      <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Room Navigation Sidebar -->
+    <div class="room-nav">
+      <div class="room-nav-header">Explore Rooms</div>
+      <div class="room-list" id="room-list"></div>
+    </div>
   </div>
 </div>
 {% endif %}
 
-<footer>{{ realtor.name }} · {{ realtor.license }} · {{ realtor.phone }}</footer>
+<footer>
+  <p>&copy; 2026 {{ realtor.name }}. All rights reserved. | {{ realtor.license }}</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+{% if property.tour.enabled and property.tour.rooms %}
+<script>
+  const tourRooms = {{ property.tour.rooms | tojson }};
+  let currentRoomIndex = 0;
+  let embedViewer = null;
+  let panoramaViewer = null;
+  let tourActivated = false;
+
+  // Initialize embedded viewer on page load
+  window.addEventListener('load', function() {
+    initEmbedViewer();
+  });
+
+  function initEmbedViewer() {
+    // Load first room but paused
+    embedViewer = pannellum.viewer('embed-panorama', {
+      type: 'equirectangular',
+      panorama: tourRooms[0].panorama,
+      autoLoad: true,
+      showControls: false,
+      mouseZoom: false,
+      autoRotate: 0,
+      compass: false,
+      hfov: 100,
+      pitch: 0,
+      yaw: 0
+    });
+
+    embedViewer.on('load', function() {
+      // Keep it static until user clicks
+    });
+
+    updateEmbedUI();
+  }
+
+  function activateTour() {
+    if (tourActivated) return;
+    tourActivated = true;
+
+    // Hide overlay
+    document.getElementById('tour-overlay').classList.add('hidden');
+
+    // Destroy and recreate with full controls
+    if (embedViewer) {
+      embedViewer.destroy();
+    }
+
+    embedViewer = pannellum.viewer('embed-panorama', {
+      type: 'equirectangular',
+      panorama: tourRooms[currentRoomIndex].panorama,
+      autoLoad: true,
+      showControls: true,
+      mouseZoom: true,
+      doubleClickZoom: false,
+      autoRotate: -2,
+      autoRotateInactivityDelay: 2000,
+      compass: false,
+      hfov: 100,
+      pitch: 0,
+      yaw: 0,
+      minHfov: 50,
+      maxHfov: 120
+    });
+  }
+
+  function embedNavigateRoom(direction) {
+    const newIndex = currentRoomIndex + direction;
+    if (newIndex < 0 || newIndex >= tourRooms.length) return;
+    
+    currentRoomIndex = newIndex;
+    
+    if (embedViewer) {
+      embedViewer.destroy();
+    }
+
+    embedViewer = pannellum.viewer('embed-panorama', {
+      type: 'equirectangular',
+      panorama: tourRooms[currentRoomIndex].panorama,
+      autoLoad: true,
+      showControls: tourActivated,
+      mouseZoom: tourActivated,
+      doubleClickZoom: false,
+      autoRotate: tourActivated ? -2 : 0,
+      autoRotateInactivityDelay: 2000,
+      compass: false,
+      hfov: 100,
+      pitch: 0,
+      yaw: 0,
+      minHfov: 50,
+      maxHfov: 120
+    });
+
+    updateEmbedUI();
+  }
+
+  function updateEmbedUI() {
+    document.getElementById('embed-room-name').textContent = tourRooms[currentRoomIndex].name;
+    document.getElementById('embed-count').textContent = currentRoomIndex + 1;
+    document.getElementById('embed-total').textContent = tourRooms.length;
+
+    const prevBtn = document.getElementById('embed-prev');
+    const nextBtn = document.getElementById('embed-next');
+    
+    prevBtn.disabled = currentRoomIndex === 0;
+    nextBtn.disabled = currentRoomIndex === tourRooms.length - 1;
+  }
+
+  // Fullscreen modal functions
+  function switchRoom(index) {
+    if (index < 0 || index >= tourRooms.length) return;
+    currentRoomIndex = index;
+
+    document.getElementById('tour-loading').classList.remove('hidden');
+
+    if (panoramaViewer) {
+      panoramaViewer.destroy();
+    }
+
+    panoramaViewer = pannellum.viewer('panorama', {
+      type: 'equirectangular',
+      panorama: tourRooms[index].panorama,
+      autoLoad: true,
+      showControls: true,
+      mouseZoom: true,
+      doubleClickZoom: false,
+      autoRotate: -2,
+      autoRotateInactivityDelay: 3000,
+      compass: false,
+      hfov: 100,
+      pitch: 0,
+      yaw: 0,
+      minHfov: 50,
+      maxHfov: 120
+    });
+
+    panoramaViewer.on('load', function() {
+      setTimeout(() => {
+        document.getElementById('tour-loading').classList.add('hidden');
+      }, 300);
+    });
+
+    updateRoomInfo();
+    updateRoomList();
+    updateArrows();
+  }
+
+  function updateRoomInfo() {
+    document.getElementById('current-room-name').textContent = tourRooms[currentRoomIndex].name;
+    document.getElementById('room-count').textContent = currentRoomIndex + 1;
+    document.getElementById('room-total').textContent = tourRooms.length;
+  }
+
+  function updateRoomList() {
+    const list = document.getElementById('room-list');
+    list.querySelectorAll('.room-item').forEach((item, idx) => {
+      if (idx === currentRoomIndex) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  }
+
+  function updateArrows() {
+    const prevBtn = document.getElementById('prev-room');
+    const nextBtn = document.getElementById('next-room');
+    
+    if (currentRoomIndex === 0) {
+      prevBtn.classList.add('disabled');
+    } else {
+      prevBtn.classList.remove('disabled');
+    }
+    
+    if (currentRoomIndex === tourRooms.length - 1) {
+      nextBtn.classList.add('disabled');
+    } else {
+      nextBtn.classList.remove('disabled');
+    }
+  }
+
+  function navigateRoom(direction) {
+    const newIndex = currentRoomIndex + direction;
+    if (newIndex >= 0 && newIndex < tourRooms.length) {
+      switchRoom(newIndex);
+    }
+  }
+
+  function renderRoomList() {
+    const list = document.getElementById('room-list');
+    list.innerHTML = '';
+
+    tourRooms.forEach((room, idx) => {
+      const item = document.createElement('div');
+      item.className = 'room-item' + (idx === currentRoomIndex ? ' active' : '');
+      item.onclick = () => switchRoom(idx);
+      item.innerHTML = `
+        <img src="${room.panorama}" alt="${room.name}" class="room-thumb" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=200&q=80'"/>
+        <div class="room-details">
+          <div class="room-name">${room.name}</div>
+          <div class="room-label">Room ${idx + 1}</div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function openTourModal() {
+    renderRoomList();
+    updateRoomInfo();
+    updateArrows();
+
+    document.getElementById('tour-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    switchRoom(currentRoomIndex);
+  }
+
+  function closeTourModal() {
+    document.getElementById('tour-modal').classList.remove('active');
+    document.body.style.overflow = '';
+
+    if (panoramaViewer) {
+      panoramaViewer.destroy();
+      panoramaViewer = null;
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('tour-modal').classList.contains('active')) return;
+    
+    if (e.key === 'Escape') {
+      closeTourModal();
+    } else if (e.key === 'ArrowLeft') {
+      navigateRoom(-1);
+    } else if (e.key === 'ArrowRight') {
+      navigateRoom(1);
+    }
+  });
+</script>
+{% endif %}
+
 <script>
   function openLightbox(src) {
     document.getElementById('lightbox-img').src = src;
